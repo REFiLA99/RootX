@@ -34,7 +34,8 @@ ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit
 
 ```text
 ROOTX/
-├── app.py
+├── app.py                 # Vercel FastAPI entry point
+├── streamlit_app.py       # Original local Streamlit interface
 ├── requirements.txt
 ├── requirements-local.txt
 ├── vercel_app.py
@@ -124,7 +125,7 @@ This writes `models/disease_detection_model.keras` and `models/disease_classes.j
    - Copy `.env.example` to `.env` and set `OPENWEATHER_API_KEY` if you want OpenWeatherMap as primary provider (otherwise Open-Meteo live weather works out-of-the-box without a key).
 4. **Launch the Streamlit Application**
    ```powershell
-   python -m streamlit run app.py
+   python -m streamlit run streamlit_app.py
    ```
 5. Open the URL printed in the VS Code terminal (typically `http://localhost:8501`).
 
@@ -135,8 +136,8 @@ crop, soil, weather, irrigation, profit, explainability, and leaf-analysis
 modules while leaving the Streamlit app available for local use.
 
 1. Import the `REFiLA99/RootX` repository into Vercel and deploy from the
-   repository root. The Vercel entry point is configured as
-   `vercel_app:app`; Python 3.12 is selected in `.python-version`.
+   repository root. The root `app.py` exports the FastAPI application as
+   `app`; Python 3.12 is selected in `.python-version`.
 2. Redeploy after pushing changes. Set `OPENWEATHER_API_KEY` in Vercel project
    environment variables only if you want OpenWeatherMap; Open-Meteo works
    without a key.
