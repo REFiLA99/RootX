@@ -1,6 +1,6 @@
 fastapi>=0.117.1
 python-multipart>=0.0.20
-scikit-learn>=1.5.0
+scikit-learn==1.9.1
 pandas>=2.2.0
 numpy>=1.26.0
 joblib>=1.4.0

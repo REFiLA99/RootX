@@ -150,8 +150,8 @@
               <label>Temperature (°C)<input name="temperature" type="number" value="25" step="any" required></label>
               <label>Humidity (%)<input name="humidity" type="number" value="70" min="0" max="100" step="any" required></label>
               <label>Rainfall (mm)<input name="rainfall" type="number" value="100" min="0" step="any" required></label>
-              <label>State/region<select name="state" id="crop-state"></select></label>
-              <label>District<select name="district" id="crop-district"></select></label>
+              <label>State/region<select name="state" id="crop-state" required></select></label>
+              <label>District<select name="district" id="crop-district" required disabled></select></label>
               <label>Season<select name="season" id="crop-season"></select></label>
             </div>
             <div class="actions"><button class="btn" type="submit">Recommend crops</button></div>
@@ -425,10 +425,14 @@
         document.querySelectorAll(".crop-select").forEach((select) => select.value = "rice");
         const cropState = document.getElementById("crop-state");
         const cropDistrict = document.getElementById("crop-district");
-        cropState.innerHTML = Object.keys(meta.regions).map((region) => `<option value="${esc(region)}">${esc(region)}</option>`).join("");
+        cropState.innerHTML = '<option value="" selected disabled>Select a state or union territory</option>' +
+          Object.keys(meta.regions).map((region) => `<option value="${esc(region)}">${esc(region)}</option>`).join("");
         const updateDistrictOptions = () => {
-          const districts = meta.regions[cropState.value].districts;
-          cropDistrict.innerHTML = districts.map((district) => `<option value="${esc(district)}">${esc(district)}</option>`).join("");
+          const region = meta.regions[cropState.value];
+          const districts = region ? region.districts : [];
+          cropDistrict.innerHTML = `<option value="" selected disabled>${region ? "Select a district" : "Select a state first"}</option>` +
+            districts.map((district) => `<option value="${esc(district)}">${esc(district)}</option>`).join("");
+          cropDistrict.disabled = districts.length === 0;
         };
         cropState.addEventListener("change", updateDistrictOptions);
         updateDistrictOptions();

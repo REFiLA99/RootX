@@ -29,6 +29,8 @@ ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit
 8. **Personalized Farmer Dashboard & SQLite History (`database/db.py`)**
    - Persists crop predictions, soil analyses, disease scans, weather lookups, irrigation advice, profit plans, and activity logs in `database/rootx_smartfarm.db`.
 
+The crop location selector includes all 36 Indian states and union territories (784 districts) in [`data/indian_state_districts.json`](data/indian_state_districts.json). The list is based on the MIT-licensed [Indian-States-And-Districts dataset](https://github.com/sanjaynishad/Indian-States-And-Districts), data blob `ea5b7f93df8d8d24dbba9c4f58ed3e23d16a9d23`; its license is included in [`data/INDIAN_DISTRICTS_LICENSE.txt`](data/INDIAN_DISTRICTS_LICENSE.txt).
+
 ---
 
 ## Project Structure
@@ -52,7 +54,9 @@ ROOTX/
 │       ├── sample_healthy_leaf.png
 │       └── sample_blight_leaf.png
 ├── data/
-│   └── crop_recommendation.csv
+│   ├── crop_recommendation.csv
+│   ├── indian_state_districts.json
+│   └── INDIAN_DISTRICTS_LICENSE.txt
 ├── database/
 │   ├── __init__.py
 │   └── db.py
@@ -88,6 +92,7 @@ ROOTX/
 
 Dataset: `data/crop_recommendation.csv` (2,200 clean records, 22 crops, 0 missing/duplicate rows).
 Pipeline: 80:20 stratified train-test split + 5-fold stratified cross-validation; `StandardScaler` and `LabelEncoder` fitted strictly on the training split to prevent data leakage.
+The deployment pins scikit-learn to `1.9.1`, which matches the version used to serialize the checked-in crop model. If retraining with another version, update the deployment pin together with the regenerated model artifacts.
 
 See [`models/evaluation_report.md`](models/evaluation_report.md) for the full generated report and [`models/best_model_confusion_matrix.png`](models/best_model_confusion_matrix.png) for the confusion matrix.
 

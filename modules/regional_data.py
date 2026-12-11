@@ -8,9 +8,12 @@ per-crop cultivation advice, and English/Hindi UI label translations.
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
-# Representative Indian states, districts, typical regional climate/soil defaults, and seasonal notes
+# Indian state and union-territory districts are sourced from the data file in
+# data/indian_state_districts.json. Existing regional guidance remains illustrative.
 INDIAN_REGIONS: dict[str, dict[str, Any]] = {
     "Custom / Manual Input": {
         "districts": ["Manual Entry"],
@@ -90,6 +93,53 @@ INDIAN_REGIONS: dict[str, dict[str, Any]] = {
         "note": "Cool temperate valleys favour apple orchards, kidneybeans, and off-season horticulture.",
     },
 }
+
+_DISTRICT_DATA_PATH = (
+    Path(__file__).resolve().parent.parent / "data" / "indian_state_districts.json"
+)
+with _DISTRICT_DATA_PATH.open(encoding="utf-8") as district_file:
+    _district_rows: list[dict[str, Any]] = json.load(district_file)
+
+INDIAN_DISTRICTS: dict[str, list[str]] = {
+    row["name"]: row["districts"] for row in _district_rows
+}
+
+for _state_name, _districts in INDIAN_DISTRICTS.items():
+    if _state_name in INDIAN_REGIONS:
+        INDIAN_REGIONS[_state_name]["districts"] = _districts
+    else:
+        INDIAN_REGIONS[_state_name] = {
+            "districts": _districts,
+            "climate_zone": "Varies across the state or union territory",
+            "dominant_soil": "Varies by district; use a soil test",
+            "defaults": {
+                "N": 80,
+                "P": 45,
+                "K": 45,
+                "ph": 6.5,
+                "temperature": 26.0,
+                "humidity": 72.0,
+                "rainfall": 140.0,
+            },
+            "note": (
+                "District-level soil and climate vary. Use measured field soil "
+                "and local weather values for a specific recommendation."
+            ),
+        }
+
+
+def validate_region_selection(state: str, district: str) -> None:
+    """Reject missing or mismatched state/district selections."""
+    if not state or state not in INDIAN_REGIONS:
+        raise ValueError("Select a valid state or union territory.")
+    if not district or not district.strip():
+        raise ValueError(f"Select a district in {state}.")
+    if district not in INDIAN_REGIONS[state]["districts"]:
+        raise ValueError(
+            f"{district} is not listed under {state}. "
+            f"Choose a district from the {state} list."
+        )
+
 
 # Season compatibility for the 22 dataset crops
 CROP_INFO: dict[str, dict[str, Any]] = {

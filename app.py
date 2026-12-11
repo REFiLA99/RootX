@@ -20,7 +20,7 @@ from modules.disease_detection import analyze_leaf_image
 from modules.explainable_ai import explain_recommendation
 from modules.irrigation import recommend_irrigation
 from modules.profit_estimation import estimate_profit, get_crop_baseline
-from modules.regional_data import CROP_INFO, INDIAN_REGIONS
+from modules.regional_data import CROP_INFO, INDIAN_REGIONS, validate_region_selection
 from modules.soil_analysis import analyze_soil
 from modules.weather import fetch_weather
 
@@ -102,6 +102,7 @@ def metadata() -> dict[str, Any]:
 @app.post("/api/crop")
 def crop_recommendation(request: CropRequest) -> dict[str, Any]:
     try:
+        validate_region_selection(request.state, request.district)
         result = recommend_crops(
             n=request.n,
             p=request.p,
