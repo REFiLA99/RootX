@@ -151,3 +151,10 @@ Vercel Function filesystems are temporary. The hosted leaf checker uses the
 clearly labelled demo heuristic unless a trained disease model and its runtime
 are added separately. Install `requirements-local.txt` to run the original
 Streamlit interface and its optional TensorFlow support locally.
+
+The Vercel web interface offers English and all 22 Scheduled Languages for its
+navigation, key controls, farmer profile, and language guidance. State changes
+show principal official and widely used languages as suggestions; they do not
+change the selected interface language. Crop and disease explanations and
+downloaded reports remain in English. A farmer name is stored only in the
+current browser and is not sent to the server.

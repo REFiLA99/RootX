@@ -127,6 +127,85 @@ for _state_name, _districts in INDIAN_DISTRICTS.items():
             ),
         }
 
+INDIAN_REGION_LANGUAGES: dict[str, dict[str, list[str]]] = {
+    "Andaman and Nicobar Islands": {
+        "official": ["Hindi", "English"],
+        "widely_used": ["Bengali", "Tamil", "Telugu", "Malayalam"],
+    },
+    "Andhra Pradesh": {"official": ["Telugu", "Urdu"], "widely_used": ["English", "Hindi"]},
+    "Arunachal Pradesh": {
+        "official": ["English"],
+        "widely_used": ["Hindi", "Nyishi", "Adi", "Bengali"],
+    },
+    "Assam": {
+        "official": ["Assamese", "Bengali", "Bodo"],
+        "widely_used": ["English", "Hindi"],
+    },
+    "Bihar": {"official": ["Hindi", "Urdu"], "widely_used": ["Bhojpuri", "Maithili", "Magahi"]},
+    "Chandigarh": {"official": ["English"], "widely_used": ["Punjabi", "Hindi"]},
+    "Chhattisgarh": {"official": ["Hindi"], "widely_used": ["Chhattisgarhi", "Gondi"]},
+    "Dadra and Nagar Haveli and Daman and Diu": {
+        "official": ["Gujarati", "Hindi"],
+        "widely_used": ["Marathi", "Konkani"],
+    },
+    "Delhi": {
+        "official": ["Hindi", "English", "Punjabi", "Urdu"],
+        "widely_used": ["Punjabi", "Urdu", "Bengali"],
+    },
+    "Goa": {"official": ["Konkani"], "widely_used": ["Marathi", "English", "Hindi"]},
+    "Gujarat": {"official": ["Gujarati"], "widely_used": ["Hindi", "Sindhi", "English"]},
+    "Haryana": {"official": ["Hindi", "Punjabi"], "widely_used": ["Haryanvi", "English"]},
+    "Himachal Pradesh": {"official": ["Hindi", "Sanskrit"], "widely_used": ["Pahari", "Punjabi"]},
+    "Jammu and Kashmir": {
+        "official": ["Kashmiri", "Dogri", "Urdu", "Hindi", "English"],
+        "widely_used": ["Pahari", "Gojri", "Punjabi"],
+    },
+    "Jharkhand": {
+        "official": ["Hindi", "Urdu", "Bengali", "Santali"],
+        "widely_used": ["Nagpuri", "Khortha", "Ho", "Mundari"],
+    },
+    "Karnataka": {
+        "official": ["Kannada"],
+        "widely_used": ["Urdu", "Telugu", "Tamil", "Tulu", "Konkani", "Marathi"],
+    },
+    "Kerala": {"official": ["Malayalam"], "widely_used": ["Tamil", "Kannada", "English"]},
+    "Ladakh": {
+        "official": ["English", "Hindi", "Urdu", "Bhoti", "Purgi"],
+        "widely_used": ["Ladakhi", "Balti", "Shina"],
+    },
+    "Lakshadweep": {"official": ["Malayalam"], "widely_used": ["Mahl", "Jeseri", "English"]},
+    "Madhya Pradesh": {"official": ["Hindi"], "widely_used": ["Bundeli", "Malvi", "Gondi"]},
+    "Maharashtra": {
+        "official": ["Marathi"],
+        "widely_used": ["Hindi", "Urdu", "Gujarati", "Konkani"],
+    },
+    "Manipur": {"official": ["Meitei (Manipuri)", "English"], "widely_used": ["Tangkhul", "Thadou"]},
+    "Meghalaya": {"official": ["English", "Khasi", "Garo"], "widely_used": ["Pnar", "Hajong"]},
+    "Mizoram": {"official": ["Mizo", "English"], "widely_used": ["Lai", "Mara", "Hmar"]},
+    "Nagaland": {"official": ["English"], "widely_used": ["Nagamese", "Ao", "Sumi", "Angami"]},
+    "Odisha": {"official": ["Odia"], "widely_used": ["Santali", "Kui", "Urdu", "Telugu"]},
+    "Puducherry": {
+        "official": ["Tamil", "Telugu", "Malayalam", "English"],
+        "widely_used": ["French"],
+    },
+    "Punjab": {"official": ["Punjabi"], "widely_used": ["Hindi", "Urdu", "English"]},
+    "Rajasthan": {"official": ["Hindi"], "widely_used": ["Rajasthani", "Marwari", "Urdu"]},
+    "Sikkim": {
+        "official": ["English", "Nepali", "Sikkimese", "Lepcha"],
+        "widely_used": ["Limbu", "Tamang", "Sherpa", "Hindi"],
+    },
+    "Tamil Nadu": {"official": ["Tamil"], "widely_used": ["Telugu", "Kannada", "Urdu", "Malayalam"]},
+    "Telangana": {"official": ["Telugu", "Urdu"], "widely_used": ["Hindi", "Lambadi", "English"]},
+    "Tripura": {"official": ["Bengali", "Kokborok", "English"], "widely_used": ["Manipuri", "Chakma"]},
+    "Uttar Pradesh": {"official": ["Hindi", "Urdu"], "widely_used": ["Bhojpuri", "Awadhi", "Braj"]},
+    "Uttarakhand": {"official": ["Hindi", "Sanskrit"], "widely_used": ["Garhwali", "Kumaoni", "Urdu"]},
+    "West Bengal": {
+        "official": ["Bengali", "English"],
+        "widely_used": ["Nepali", "Hindi", "Urdu", "Santali"],
+    },
+    "Custom / Manual Input": {"official": [], "widely_used": []},
+}
+
 
 def validate_region_selection(state: str, district: str) -> None:
     """Reject missing or mismatched state/district selections."""

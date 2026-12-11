@@ -3,8 +3,8 @@ from unittest.mock import patch
 
 from fastapi import HTTPException
 
-from app import CropRequest, crop_recommendation
-from modules.regional_data import INDIAN_DISTRICTS, INDIAN_REGIONS
+from app import CropRequest, crop_recommendation, metadata
+from modules.regional_data import INDIAN_DISTRICTS, INDIAN_REGION_LANGUAGES, INDIAN_REGIONS
 
 
 class CropRecommendationTests(unittest.TestCase):
@@ -37,6 +37,17 @@ class CropRecommendationTests(unittest.TestCase):
         )
         self.assertIn("Markapuram", INDIAN_DISTRICTS["Andhra Pradesh"])
         self.assertIn("East Godavari", INDIAN_DISTRICTS["Andhra Pradesh"])
+
+    def test_metadata_includes_language_guidance_for_every_state_and_union_territory(self):
+        language_guide = metadata()["region_languages"]
+
+        self.assertEqual(
+            set(language_guide),
+            set(INDIAN_DISTRICTS) | {"Custom / Manual Input"},
+        )
+        self.assertEqual(language_guide, INDIAN_REGION_LANGUAGES)
+        self.assertIn("Telugu", language_guide["Andhra Pradesh"]["official"])
+        self.assertIn("Tamil", language_guide["Puducherry"]["official"])
 
     def test_invalid_location_returns_422_before_model_inference(self):
         invalid_locations = [

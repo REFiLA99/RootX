@@ -20,7 +20,12 @@ from modules.disease_detection import analyze_leaf_image
 from modules.explainable_ai import explain_recommendation
 from modules.irrigation import recommend_irrigation
 from modules.profit_estimation import estimate_profit, get_crop_baseline
-from modules.regional_data import CROP_INFO, INDIAN_REGIONS, validate_region_selection
+from modules.regional_data import (
+    CROP_INFO,
+    INDIAN_REGION_LANGUAGES,
+    INDIAN_REGIONS,
+    validate_region_selection,
+)
 from modules.soil_analysis import analyze_soil
 from modules.weather import fetch_weather
 
@@ -89,6 +94,7 @@ def metadata() -> dict[str, Any]:
     return {
         "crops": sorted(CROP_INFO),
         "regions": INDIAN_REGIONS,
+        "region_languages": INDIAN_REGION_LANGUAGES,
         "seasons": ["All Seasons", "Kharif", "Rabi", "Zaid"],
         "growth_stages": [
             "Germination / Seedling",

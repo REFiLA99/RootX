@@ -16,7 +16,7 @@
       --paper: #f5f7f1;
       --line: #e2e8de;
       --white: #fff;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-family: Inter, "Nirmala UI", "Noto Sans", "Segoe UI", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); }
@@ -28,11 +28,22 @@
     .brand strong { font-size: 18px; letter-spacing: .12em; }
     .brand small { display: block; color: #b7c8bb; font-size: 11px; letter-spacing: .02em; margin-top: 2px; }
     nav { display: grid; gap: 7px; }
-    nav button { text-align: left; border: 0; color: #d0ddd1; background: transparent; padding: 12px 13px; border-radius: 10px; cursor: pointer; }
+    nav button { text-align: start; border: 0; color: #d0ddd1; background: transparent; padding: 12px 13px; border-radius: 10px; cursor: pointer; }
     nav button:hover, nav button.active { color: #fff; background: #ffffff19; }
     .aside-note { margin-top: auto; font-size: 12px; line-height: 1.65; color: #b7c8bb; padding: 12px; border: 1px solid #ffffff25; border-radius: 12px; }
     main { min-width: 0; padding: 32px clamp(18px, 4vw, 56px) 60px; }
     .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 16px; }
+    .profile-panel { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.5fr); align-items: center; gap: 20px; margin-bottom: 22px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 15px; background: linear-gradient(110deg, #fff, #f1f7ed); box-shadow: 0 8px 24px #1933290a; }
+    .profile-greeting { display: block; color: var(--ink); font-size: 15px; font-weight: 750; line-height: 1.45; overflow-wrap: anywhere; }
+    .profile-note { display: block; color: var(--muted); font-size: 11px; line-height: 1.5; margin-top: 4px; }
+    .profile-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .profile-controls label { min-width: 0; color: #4c6056; }
+    .profile-controls select, .profile-controls input { min-height: 43px; }
+    .language-note { margin: 0; padding: 12px 14px; border: 1px solid #d8e8d4; border-radius: 10px; background: #f5faf2; color: #40564a; font-size: 12px; line-height: 1.65; }
+    .language-note strong { color: var(--ink); }
+    .language-note p { color: inherit; font-size: inherit; }
+    .translation-note { margin: 0 0 16px; padding: 10px 13px; border-left: 3px solid #75a95d; border-radius: 0 9px 9px 0; background: #f1f7ed; color: #40564a; font-size: 12px; line-height: 1.55; }
+    [data-i18n] { overflow-wrap: anywhere; }
     .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .15em; font-weight: 750; font-size: 11px; }
     h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 8px 0 9px; letter-spacing: -.04em; }
     h2 { font-size: 20px; margin: 0 0 6px; }
@@ -91,9 +102,11 @@
       .aside-note { display: none; }
       main { padding: 22px 15px 40px; }
       .topline { margin-bottom: 20px; }
+      .profile-panel { grid-template-columns: 1fr; gap: 12px; margin-bottom: 17px; }
     }
     @media (max-width: 460px) {
       .form-grid { grid-template-columns: 1fr; }
+      .profile-controls { grid-template-columns: 1fr; }
       .status { font-size: 0; padding: 10px; }
       .status .dot { width: 9px; height: 9px; }
     }
@@ -104,20 +117,31 @@
     <aside>
       <div class="brand"><div class="brand-mark">🌱</div><div><strong>ROOTX</strong><small>Smart decisions for farming</small></div></div>
       <nav aria-label="Main navigation">
-        <button class="active" data-view="home">⌂ &nbsp; Overview</button>
-        <button data-view="crop">✳ &nbsp; Crop advisor</button>
-        <button data-view="soil">◉ &nbsp; Soil analysis</button>
-        <button data-view="weather">☼ &nbsp; Weather</button>
-        <button data-view="irrigation">↗ &nbsp; Irrigation</button>
-        <button data-view="profit">₹ &nbsp; Profit planner</button>
-        <button data-view="disease">✿ &nbsp; Leaf check</button>
+        <button class="active" data-view="home"><span aria-hidden="true">⌂ &nbsp;</span><span data-i18n="navHome">Overview</span></button>
+        <button data-view="crop"><span aria-hidden="true">✳ &nbsp;</span><span data-i18n="navCrop">Crop advisor</span></button>
+        <button data-view="soil"><span aria-hidden="true">◉ &nbsp;</span><span data-i18n="navSoil">Soil analysis</span></button>
+        <button data-view="weather"><span aria-hidden="true">☼ &nbsp;</span><span data-i18n="navWeather">Weather</span></button>
+        <button data-view="irrigation"><span aria-hidden="true">↗ &nbsp;</span><span data-i18n="navIrrigation">Irrigation</span></button>
+        <button data-view="profit"><span aria-hidden="true">₹ &nbsp;</span><span data-i18n="navProfit">Profit planner</span></button>
+        <button data-view="disease"><span aria-hidden="true">✿ &nbsp;</span><span data-i18n="navDisease">Leaf check</span></button>
       </nav>
       <div class="aside-note">ROOTX provides planning estimates and educational guidance. Verify important agronomic decisions with a local expert.</div>
     </aside>
     <main>
+      <section class="profile-panel" aria-label="Farmer profile and language">
+        <div>
+          <strong class="profile-greeting" id="farmer-greeting" data-i18n="welcome">Welcome to ROOTX</strong>
+          <small class="profile-note" id="profile-note" data-i18n="profileNote">Your name is saved only in this browser.</small>
+        </div>
+        <div class="profile-controls">
+          <label><span data-i18n="language">App language</span><select id="ui-language" aria-label="App language"></select></label>
+          <label><span data-i18n="farmer">Farmer name</span><input id="farmer-name" type="text" maxlength="60" autocomplete="name" placeholder="Enter your name"></label>
+        </div>
+      </section>
+      <p class="translation-note" id="translation-note" data-i18n="translationNote">Navigation and form controls use your selected language. Explanatory details, recommendations, diagnoses, and downloaded reports remain in English.</p>
       <div class="topline">
-        <div><div class="eyebrow">RootX · SmartFarm AI</div><h1 id="page-title">Grow with better information.</h1></div>
-        <div class="status"><span class="dot"></span> API connected</div>
+        <div><div class="eyebrow">RootX · SmartFarm AI</div><h1 id="page-title" data-i18n="navHome">Grow with better information.</h1></div>
+        <div class="status"><span class="dot"></span> <span data-i18n="apiConnected">API connected</span></div>
       </div>
 
       <section id="view-home" class="view active">
@@ -140,21 +164,22 @@
 
       <section id="view-crop" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>AI crop recommendation</h2><p>Enter soil and climate readings to see the model’s top three matches and explanation.</p></div>
+          <div class="panel-head"><h2 data-i18n="navCrop">AI crop recommendation</h2><p>Enter soil and climate readings to see the model’s top three matches and explanation.</p></div>
           <form id="crop-form">
             <div class="form-grid">
-              <label>Nitrogen (N)<input name="n" type="number" value="90" min="0" step="any" required></label>
-              <label>Phosphorus (P)<input name="p" type="number" value="42" min="0" step="any" required></label>
-              <label>Potassium (K)<input name="k" type="number" value="43" min="0" step="any" required></label>
-              <label>Soil pH<input name="ph" type="number" value="6.5" min="0" max="14" step="any" required></label>
-              <label>Temperature (°C)<input name="temperature" type="number" value="25" step="any" required></label>
-              <label>Humidity (%)<input name="humidity" type="number" value="70" min="0" max="100" step="any" required></label>
-              <label>Rainfall (mm)<input name="rainfall" type="number" value="100" min="0" step="any" required></label>
-              <label>State/region<select name="state" id="crop-state" required></select></label>
-              <label>District<select name="district" id="crop-district" required disabled></select></label>
-              <label>Season<select name="season" id="crop-season"></select></label>
+              <label><span data-i18n="nitrogen">Nitrogen (N)</span><input name="n" type="number" value="90" min="0" step="any" required></label>
+              <label><span data-i18n="phosphorus">Phosphorus (P)</span><input name="p" type="number" value="42" min="0" step="any" required></label>
+              <label><span data-i18n="potassium">Potassium (K)</span><input name="k" type="number" value="43" min="0" step="any" required></label>
+              <label><span data-i18n="soilPH">Soil pH</span><input name="ph" type="number" value="6.5" min="0" max="14" step="any" required></label>
+              <label><span data-i18n="temperature">Temperature (°C)</span><input name="temperature" type="number" value="25" step="any" required></label>
+              <label><span data-i18n="humidity">Humidity (%)</span><input name="humidity" type="number" value="70" min="0" max="100" step="any" required></label>
+              <label><span data-i18n="rainfall">Rainfall (mm)</span><input name="rainfall" type="number" value="100" min="0" step="any" required></label>
+              <label><span data-i18n="state">State/region</span><select name="state" id="crop-state" required></select></label>
+              <label><span data-i18n="district">District</span><select name="district" id="crop-district" required disabled></select></label>
+              <label><span data-i18n="season">Season</span><select name="season" id="crop-season"></select></label>
             </div>
-            <div class="actions"><button class="btn" type="submit">Recommend crops</button></div>
+            <div class="language-note" id="region-language-guide" aria-live="polite"></div>
+            <div class="actions"><button class="btn" type="submit" data-i18n="recommend">Recommend crops</button></div>
           </form>
           <div class="result" id="crop-result" aria-live="polite"></div>
         </div>
@@ -162,43 +187,43 @@
 
       <section id="view-soil" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Soil health analysis</h2><p>Use your soil-test values to review nutrients, pH and general improvement guidance.</p></div>
+          <div class="panel-head"><h2 data-i18n="navSoil">Soil health analysis</h2><p>Use your soil-test values to review nutrients, pH and general improvement guidance.</p></div>
           <form id="soil-form"><div class="form-grid">
-            <label>Nitrogen (N)<input name="n" type="number" value="80" min="0" max="300" step="any" required></label>
-            <label>Phosphorus (P)<input name="p" type="number" value="45" min="0" max="300" step="any" required></label>
-            <label>Potassium (K)<input name="k" type="number" value="45" min="0" max="350" step="any" required></label>
-            <label>Soil pH<input name="ph" type="number" value="6.5" min="0" max="14" step="any" required></label>
-          </div><div class="actions"><button class="btn" type="submit">Analyze soil</button></div></form>
+            <label><span data-i18n="nitrogen">Nitrogen (N)</span><input name="n" type="number" value="80" min="0" max="300" step="any" required></label>
+            <label><span data-i18n="phosphorus">Phosphorus (P)</span><input name="p" type="number" value="45" min="0" max="300" step="any" required></label>
+            <label><span data-i18n="potassium">Potassium (K)</span><input name="k" type="number" value="45" min="0" max="350" step="any" required></label>
+            <label><span data-i18n="soilPH">Soil pH</span><input name="ph" type="number" value="6.5" min="0" max="14" step="any" required></label>
+          </div><div class="actions"><button class="btn" type="submit" data-i18n="analyzeSoil">Analyze soil</button></div></form>
           <div class="result" id="soil-result" aria-live="polite"></div>
         </div>
       </section>
 
       <section id="view-weather" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Weather & farming alerts</h2><p>Get current conditions and a five-day forecast for a nearby city or district.</p></div>
-          <form id="weather-form"><div class="form-grid"><label>City or district<input name="city" value="Pune" minlength="2" required></label></div><div class="actions"><button class="btn" type="submit">Get weather</button></div></form>
+          <div class="panel-head"><h2 data-i18n="navWeather">Weather & farming alerts</h2><p>Get current conditions and a five-day forecast for a nearby city or district.</p></div>
+          <form id="weather-form"><div class="form-grid"><label><span data-i18n="cityDistrict">City or district</span><input name="city" value="Pune" minlength="2" required></label></div><div class="actions"><button class="btn" type="submit" data-i18n="getWeather">Get weather</button></div></form>
           <div class="result" id="weather-result" aria-live="polite"></div>
         </div>
       </section>
 
       <section id="view-irrigation" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Smart irrigation planner</h2><p>Estimate whether irrigation is needed and the suggested water depth.</p></div>
+          <div class="panel-head"><h2 data-i18n="navIrrigation">Smart irrigation planner</h2><p>Estimate whether irrigation is needed and the suggested water depth.</p></div>
           <form id="irrigation-form"><div class="form-grid">
             <label>Crop<select name="crop" class="crop-select"></select></label>
             <label>Soil moisture (%) · optional<input name="soil_moisture_pct" type="number" min="0" max="100" step="any" placeholder="Leave empty if unknown"></label>
-            <label>Temperature (°C)<input name="temperature_c" type="number" value="28" step="any" required></label>
-            <label>Humidity (%)<input name="humidity_pct" type="number" value="65" min="0" max="100" step="any" required></label>
+            <label><span data-i18n="temperature">Temperature (°C)</span><input name="temperature_c" type="number" value="28" step="any" required></label>
+            <label><span data-i18n="humidity">Humidity (%)</span><input name="humidity_pct" type="number" value="65" min="0" max="100" step="any" required></label>
             <label>Expected rain (mm)<input name="expected_rain_mm" type="number" value="0" min="0" step="any" required></label>
             <label>Growth stage<select name="growth_stage" id="growth-stage"></select></label>
-          </div><div class="actions"><button class="btn" type="submit">Plan irrigation</button></div></form>
+          </div><div class="actions"><button class="btn" type="submit" data-i18n="planIrrigation">Plan irrigation</button></div></form>
           <div class="result" id="irrigation-result" aria-live="polite"></div>
         </div>
       </section>
 
       <section id="view-profit" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Profit & yield planner</h2><p>Enter your costs and expected yield. Baselines are editable estimates, not market guarantees.</p></div>
+          <div class="panel-head"><h2 data-i18n="navProfit">Profit & yield planner</h2><p>Enter your costs and expected yield. Baselines are editable estimates, not market guarantees.</p></div>
           <form id="profit-form"><div class="form-grid">
             <label>Crop<select name="crop" class="crop-select" id="profit-crop"></select></label>
             <label>Area (acres)<input name="area_acres" type="number" min="0.01" value="1" step="any" required></label>
@@ -209,15 +234,15 @@
             <label>Other expenses (₹)<input name="other_expenses" type="number" min="0" value="2500" step="any" required></label>
             <label>Expected yield (quintals)<input name="expected_yield_total" type="number" min="0" value="22" step="any" required></label>
             <label>Selling price / quintal (₹)<input name="selling_price_per_unit" type="number" min="0" value="2300" step="any" required></label>
-          </div><div class="actions"><button class="btn" type="submit">Estimate profit</button><button class="btn secondary" id="load-baseline" type="button">Load crop baseline</button></div></form>
+          </div><div class="actions"><button class="btn" type="submit" data-i18n="estimateProfit">Estimate profit</button><button class="btn secondary" id="load-baseline" type="button" data-i18n="loadBaseline">Load crop baseline</button></div></form>
           <div class="result" id="profit-result" aria-live="polite"></div>
         </div>
       </section>
 
       <section id="view-disease" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo, then click <strong>Analyze image</strong>. Your PlantVillage model match will appear below.</p></div>
-          <form id="disease-form"><div class="upload"><label>Choose a leaf image<input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit">Analyze image</button></div></form>
+          <div class="panel-head"><h2 data-i18n="navDisease">Leaf image check</h2><p>Upload a clear leaf photo, then click <strong>Analyze image</strong>. Your PlantVillage model match will appear below.</p></div>
+          <form id="disease-form"><div class="upload"><label><span data-i18n="chooseImage">Choose a leaf image</span><input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit" data-i18n="analyzeImage">Analyze image</button></div></form>
           <div class="result" id="disease-result" aria-live="polite"></div>
           <p class="disclaimer">Results appear after you analyze an image. Matches are limited to PlantVillage categories; scores are uncalibrated and are not confirmed diagnoses.</p>
         </div>
@@ -227,21 +252,274 @@
   </div>
 
   <script>
-    const titles = {
-      home: "Grow with better information.", crop: "Find the right crop for your field.",
-      soil: "Understand your soil inputs.", weather: "Plan around local conditions.",
-      irrigation: "Use water with intention.", profit: "Plan the season’s economics.",
-      disease: "Check a leaf, cautiously."
+    const LANGUAGES = [
+      ["en", "en-IN", "English", "English"], ["as", "as-IN", "অসমীয়া", "Assamese"],
+      ["bn", "bn-IN", "বাংলা", "Bengali"], ["brx", "brx-IN", "बर'", "Bodo"],
+      ["doi", "doi-IN", "डोगरी", "Dogri"], ["gu", "gu-IN", "ગુજરાતી", "Gujarati"],
+      ["hi", "hi-IN", "हिन्दी", "Hindi"], ["kn", "kn-IN", "ಕನ್ನಡ", "Kannada"],
+      ["ks", "ks-IN", "کٲشُر", "Kashmiri"], ["kok", "kok-IN", "कोंकणी", "Konkani"],
+      ["mai", "mai-IN", "मैथिली", "Maithili"], ["ml", "ml-IN", "മലയാളം", "Malayalam"],
+      ["mni", "mni-IN", "ꯃꯤꯇꯩꯂꯣꯟ", "Manipuri"], ["mr", "mr-IN", "मराठी", "Marathi"],
+      ["ne", "ne-IN", "नेपाली", "Nepali"], ["or", "or-IN", "ଓଡ଼ିଆ", "Odia"],
+      ["pa", "pa-IN", "ਪੰਜਾਬੀ", "Punjabi"], ["sa", "sa-IN", "संस्कृतम्", "Sanskrit"],
+      ["sat", "sat-IN", "ᱥᱟᱱᱛᱟᱲᱤ", "Santali"], ["sd", "sd-IN", "سنڌي", "Sindhi"],
+      ["ta", "ta-IN", "தமிழ்", "Tamil"], ["te", "te-IN", "తెలుగు", "Telugu"],
+      ["ur", "ur-IN", "اردو", "Urdu"]
+    ].map(([code, locale, native, english]) => ({ code, locale, native, english }));
+    const TEXT = {
+      en: { language: "App language", farmer: "Farmer name", placeholder: "Enter your name", welcome: "Welcome",
+        profileNote: "Your name is saved only in this browser.", translationNote: "Navigation and form controls use your selected language. Explanatory details, recommendations, diagnoses, and downloaded reports remain in English.",
+        navHome: "Overview", navCrop: "Crop advisor", navSoil: "Soil analysis", navWeather: "Weather", navIrrigation: "Irrigation", navProfit: "Profit planner", navDisease: "Leaf check",
+        recommend: "Recommend crops", analyzeSoil: "Analyze soil", getWeather: "Get weather", planIrrigation: "Plan irrigation", estimateProfit: "Estimate profit", loadBaseline: "Load crop baseline", chooseImage: "Choose a leaf image", analyzeImage: "Analyze image",
+        state: "State/region", district: "District", season: "Season", guide: "Language guide for this region", official: "Official", common: "Also widely used", noRegion: "Choose a state or union territory to see language guidance." },
+      as: { language: "এপৰ ভাষা", farmer: "কৃষকৰ নাম", placeholder: "আপোনাৰ নাম লিখক", welcome: "স্বাগতম",
+        profileNote: "আপোনাৰ নাম কেৱল এই ব্ৰাউজাৰত সংৰক্ষিত হয়।", translationNote: "নেভিগেচন আৰু ফৰ্মৰ নিয়ন্ত্ৰণ নিৰ্বাচিত ভাষাত দেখুওৱা হয়। পৰামৰ্শ, ৰোগ নিৰ্ণয় আৰু প্ৰতিবেদন ইংৰাজীত থাকে।",
+        navHome: "সামগ্ৰিক", navCrop: "শস্য পৰামৰ্শ", navSoil: "মাটিৰ বিশ্লেষণ", navWeather: "বতৰ", navIrrigation: "জলসিঞ্চন", navProfit: "লাভ পৰিকল্পনা", navDisease: "পাত পৰীক্ষা",
+        recommend: "শস্যৰ পৰামৰ্শ", analyzeSoil: "মাটি বিশ্লেষণ", getWeather: "বতৰৰ তথ্য", planIrrigation: "জলসিঞ্চনৰ পৰিকল্পনা", estimateProfit: "লাভৰ অনুমান", loadBaseline: "শস্যৰ ভিত্তি লওক", chooseImage: "পাতৰ ছবি বাছক", analyzeImage: "ছবি বিশ্লেষণ",
+        state: "ৰাজ্য/অঞ্চল", district: "জিলা", season: "ঋতু", guide: "এই অঞ্চলৰ ভাষা", official: "চৰকাৰী", common: "বহুলভাৱে ব্যৱহৃত", noRegion: "ভাষাৰ তথ্য চাবলৈ ৰাজ্য বা কেন্দ্ৰীয় শাসিত অঞ্চল বাছক।" },
+      bn: { language: "অ্যাপের ভাষা", farmer: "কৃষকের নাম", placeholder: "আপনার নাম লিখুন", welcome: "স্বাগতম",
+        profileNote: "আপনার নাম শুধু এই ব্রাউজারেই সংরক্ষিত থাকে।", translationNote: "নেভিগেশন ও ফর্মের নিয়ন্ত্রণ নির্বাচিত ভাষায় দেখানো হয়। পরামর্শ, রোগ নির্ণয় ও প্রতিবেদন ইংরেজিতে থাকে।",
+        navHome: "সংক্ষিপ্ত বিবরণ", navCrop: "ফসল পরামর্শ", navSoil: "মাটি বিশ্লেষণ", navWeather: "আবহাওয়া", navIrrigation: "সেচ", navProfit: "লাভ পরিকল্পনা", navDisease: "পাতা পরীক্ষা",
+        recommend: "ফসলের পরামর্শ", analyzeSoil: "মাটি বিশ্লেষণ", getWeather: "আবহাওয়া দেখুন", planIrrigation: "সেচের পরিকল্পনা", estimateProfit: "লাভের হিসাব", loadBaseline: "ফসলের ভিত্তি নিন", chooseImage: "পাতার ছবি বাছুন", analyzeImage: "ছবি বিশ্লেষণ",
+        state: "রাজ্য/অঞ্চল", district: "জেলা", season: "ঋতু", guide: "এই অঞ্চলের ভাষা", official: "সরকারি", common: "বহুল ব্যবহৃত", noRegion: "ভাষার তথ্য দেখতে একটি রাজ্য বা কেন্দ্রশাসিত অঞ্চল বেছে নিন।" },
+      brx: { language: "एपनि राव", farmer: "आसामिनि मुं", placeholder: "नोंथांनि मुं लिर", welcome: "फोरमायनाय",
+        profileNote: "नोंथांनि मुं बे ब्राउजारआव थाखो।", translationNote: "नेभिगेसन आरो फर्मनि बटनफोर सायख'नाय रावआव। सलाह, रोगनि फोरमायथिहोग्रा आरो रिपोर्ट इंग्राजिआव।",
+        navHome: "सार", navCrop: "फसल सलाह", navSoil: "माटि आनजाद", navWeather: "मौसम", navIrrigation: "सिंचाइ", navProfit: "लाब प्लान", navDisease: "बिलाइ आनजाद",
+        recommend: "फसल सलाह हो", analyzeSoil: "माटि आनजाद", getWeather: "मौसम नाय", planIrrigation: "सिंचाइ प्लान", estimateProfit: "लाब हिसाब", loadBaseline: "फसलनि बेसलाइन ल'", chooseImage: "बिलाइनि फोटो सायख'", analyzeImage: "फोटो आनजाद",
+        state: "राज्य/ओनसोल", district: "जिला", season: "मौसम", guide: "बे ओनसोलनि राव", official: "सरकारि", common: "बांहाय बाहायजायो", noRegion: "रावनि फोरमायथि नायनो राज्य एबा UT सायख'।" },
+      doi: { language: "ऐप दी भाषा", farmer: "किसान दा नांऽ", placeholder: "अपना नांऽ लिखो", welcome: "जी आया",
+        profileNote: "तुंदा नांऽ सिर्फ इस ब्राउज़र च बचदा ऐ।", translationNote: "मेनू ते फॉर्म दे बटन चुनी दी भाशा च नज़र औंदे न। सलाह, रोग दी जानकारी ते रिपोर्ट अंग्रेज़ी च ऐ।",
+        navHome: "सार", navCrop: "फसल सलाह", navSoil: "मिट्टी जांच", navWeather: "मौसम", navIrrigation: "सिंचाई", navProfit: "मुनाफा योजना", navDisease: "पत्ता जांच",
+        recommend: "फसल दी सलाह", analyzeSoil: "मिट्टी जांचो", getWeather: "मौसम दिक्खो", planIrrigation: "सिंचाई दी योजना", estimateProfit: "मुनाफा अंदाज़ा", loadBaseline: "फसल दा आधार लाओ", chooseImage: "पत्ते दी फोटो चुनो", analyzeImage: "फोटो जांचो",
+        state: "राज्य/इलाका", district: "जिला", season: "रुत", guide: "इस इलाके दी भाशा", official: "सरकारी", common: "आम तौर पर बोलदे", noRegion: "भाशा दी जानकारी आस्तै राज्य जां केंद्र शासित प्रदेश चुनो।" },
+      gu: { language: "એપની ભાષા", farmer: "ખેડૂતનું નામ", placeholder: "તમારું નામ લખો", welcome: "સ્વાગત",
+        profileNote: "તમારું નામ ફક્ત આ બ્રાઉઝરમાં જ સાચવાય છે.", translationNote: "નેવિગેશન અને ફોર્મના નિયંત્રણો પસંદ કરેલી ભાષામાં છે. સલાહ, રોગનું વર્ણન અને અહેવાલ અંગ્રેજીમાં રહે છે.",
+        navHome: "ઝાંખી", navCrop: "પાક સલાહ", navSoil: "જમીન વિશ્લેષણ", navWeather: "હવામાન", navIrrigation: "સિંચાઈ", navProfit: "નફાનું આયોજન", navDisease: "પાંદડાની તપાસ",
+        recommend: "પાકની સલાહ", analyzeSoil: "જમીન તપાસો", getWeather: "હવામાન મેળવો", planIrrigation: "સિંચાઈનું આયોજન", estimateProfit: "નફાનો અંદાજ", loadBaseline: "પાકનો આધાર લાવો", chooseImage: "પાંદડાનો ફોટો પસંદ કરો", analyzeImage: "ફોટો તપાસો",
+        state: "રાજ્ય/પ્રદેશ", district: "જિલ્લો", season: "ઋતુ", guide: "આ પ્રદેશની ભાષાઓ", official: "સત્તાવાર", common: "સામાન્ય રીતે વપરાતી", noRegion: "ભાષાની માહિતી માટે રાજ્ય અથવા કેન્દ્રશાસિત પ્રદેશ પસંદ કરો." },
+      hi: { language: "ऐप की भाषा", farmer: "किसान का नाम", placeholder: "अपना नाम लिखें", welcome: "स्वागत है",
+        profileNote: "आपका नाम केवल इसी ब्राउज़र में सहेजा जाता है।", translationNote: "नेविगेशन और फ़ॉर्म नियंत्रण चुनी हुई भाषा में हैं। सलाह, रोग-विश्लेषण और रिपोर्ट अंग्रेज़ी में रहते हैं।",
+        navHome: "अवलोकन", navCrop: "फसल सलाह", navSoil: "मिट्टी विश्लेषण", navWeather: "मौसम", navIrrigation: "सिंचाई", navProfit: "लाभ योजना", navDisease: "पत्ती जांच",
+        recommend: "फसल सुझाएँ", analyzeSoil: "मिट्टी विश्लेषण करें", getWeather: "मौसम देखें", planIrrigation: "सिंचाई योजना", estimateProfit: "लाभ का अनुमान", loadBaseline: "फसल आधार लोड करें", chooseImage: "पत्ती की तस्वीर चुनें", analyzeImage: "तस्वीर का विश्लेषण",
+        state: "राज्य/क्षेत्र", district: "ज़िला", season: "मौसम", guide: "इस क्षेत्र की भाषाएँ", official: "आधिकारिक", common: "आम तौर पर बोली जाने वाली", noRegion: "भाषा मार्गदर्शन के लिए राज्य या केंद्रशासित प्रदेश चुनें।" },
+      kn: { language: "ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ", farmer: "ರೈತರ ಹೆಸರು", placeholder: "ನಿಮ್ಮ ಹೆಸರನ್ನು ನಮೂದಿಸಿ", welcome: "ಸ್ವಾಗತ",
+        profileNote: "ನಿಮ್ಮ ಹೆಸರು ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.", translationNote: "ನ್ಯಾವಿಗೇಶನ್ ಮತ್ತು ಫಾರ್ಮ್ ನಿಯಂತ್ರಣಗಳು ಆಯ್ಕೆ ಮಾಡಿದ ಭಾಷೆಯಲ್ಲಿವೆ. ಸಲಹೆ, ರೋಗ ವಿಶ್ಲೇಷಣೆ ಮತ್ತು ವರದಿಗಳು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಇರುತ್ತವೆ.",
+        navHome: "ಅವಲೋಕನ", navCrop: "ಬೆಳೆ ಸಲಹೆ", navSoil: "ಮಣ್ಣಿನ ವಿಶ್ಲೇಷಣೆ", navWeather: "ಹವಾಮಾನ", navIrrigation: "ನೀರಾವರಿ", navProfit: "ಲಾಭ ಯೋಜನೆ", navDisease: "ಎಲೆ ಪರಿಶೀಲನೆ",
+        recommend: "ಬೆಳೆ ಶಿಫಾರಸು", analyzeSoil: "ಮಣ್ಣನ್ನು ವಿಶ್ಲೇಷಿಸಿ", getWeather: "ಹವಾಮಾನ ಪಡೆಯಿರಿ", planIrrigation: "ನೀರಾವರಿ ಯೋಜನೆ", estimateProfit: "ಲಾಭ ಅಂದಾಜು", loadBaseline: "ಬೆಳೆ ಮೂಲಮಾದರಿ", chooseImage: "ಎಲೆಯ ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ", analyzeImage: "ಚಿತ್ರ ವಿಶ್ಲೇಷಿಸಿ",
+        state: "ರಾಜ್ಯ/ಪ್ರದೇಶ", district: "ಜಿಲ್ಲೆ", season: "ಋತು", guide: "ಈ ಪ್ರದೇಶದ ಭಾಷೆಗಳು", official: "ಅಧಿಕೃತ", common: "ಸಾಮಾನ್ಯ ಬಳಕೆಯ", noRegion: "ಭಾಷಾ ಮಾಹಿತಿಗಾಗಿ ರಾಜ್ಯ ಅಥವಾ ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ." },
+      ks: { language: "اَیپُک زَبان", farmer: "کِسانُک ناو", placeholder: "پنٛنہِ ناو لیکھو", welcome: "خوش آمدید",
+        profileNote: "تُہند ناو صرف یتھ براوزرَس منز محفوظ چھُ۔", translationNote: "نیویگیشن تہٕ فارمُک کنٹرول چھِ ژٕ انتخاب کرنہٕ آمٕتۍ زَبانہٕ منز۔ مشورٕ، تشخیص تہٕ رپورٹ چھِ انگریزی منز۔",
+        navHome: "خلاصہ", navCrop: "فصل مشورٕ", navSoil: "مٹی تجزیہ", navWeather: "موسم", navIrrigation: "آبپاشی", navProfit: "منافع منصوبہ", navDisease: "پَتہٕ جانچ",
+        recommend: "فصل مشورٕ دِیو", analyzeSoil: "مٹی جانچو", getWeather: "موسم معلوم کریو", planIrrigation: "آبپاشی منصوبہ", estimateProfit: "منافع اندازٕ", loadBaseline: "فصل بنیاد", chooseImage: "پَتہٕ تصویر ژاریو", analyzeImage: "تصویر جانچو",
+        state: "ریاست/علاقہ", district: "ضلع", season: "موسم", guide: "یَتھ علاقَس زبان", official: "سرکاری", common: "عام استعمال", noRegion: "زبانہِ معلوماتہٕ خٲطرٕ ریاست یا یونین ٹیریٹری ژاریو۔" },
+      kok: { language: "ऍपाची भास", farmer: "शेतकऱ्याचें नांव", placeholder: "तुमचें नांव बरयात", welcome: "येवकार",
+        profileNote: "तुमचें नांव फकत ह्या ब्राउझरांत साठयतात.", translationNote: "मेनू आनी फॉर्म नियंत्रणां निवडिल्ल्या भाशेंत आसात. सल्लो, रोग विश्लेशण आनी अहवाल इंग्लीशांत आसतात.",
+        navHome: "आढावो", navCrop: "पीक सल्लो", navSoil: "माती विश्लेशण", navWeather: "हवामान", navIrrigation: "सिंचन", navProfit: "नफो येवजण", navDisease: "पान तपासणी",
+        recommend: "पिकाची शिफारस", analyzeSoil: "माती तपासात", getWeather: "हवामान मेळयात", planIrrigation: "सिंचन येवजण", estimateProfit: "नफ्याचो अंदाज", loadBaseline: "पिकाचो आधार", chooseImage: "पानाचें चित्र निवडात", analyzeImage: "चित्र तपासात",
+        state: "राज्य/वाठार", district: "जिल्लो", season: "मोसम", guide: "ह्या वाठारांतल्या भासो", official: "अधिकृत", common: "सामान्य वापरांत", noRegion: "भासेची म्हायती पळोवपाक राज्य वा केंद्रशासित प्रदेश निवडात." },
+      mai: { language: "ऐपक भाषा", farmer: "किसानक नाम", placeholder: "अपन नाम लिखू", welcome: "स्वागत",
+        profileNote: "अहाँक नाम केवल एहि ब्राउज़रमे सुरक्षित रहैत अछि।", translationNote: "नेविगेशन आ फॉर्मक नियंत्रण चुनल भाषामे अछि। सलाह, रोग विश्लेषण आ रिपोर्ट अंग्रेज़ीमे रहैत अछि।",
+        navHome: "अवलोकन", navCrop: "फसल सलाह", navSoil: "माटि विश्लेषण", navWeather: "मौसम", navIrrigation: "सिंचाइ", navProfit: "लाभ योजना", navDisease: "पात जाँच",
+        recommend: "फसल सुझाउ", analyzeSoil: "माटि जाँचू", getWeather: "मौसम देखू", planIrrigation: "सिंचाइक योजना", estimateProfit: "लाभ अनुमान", loadBaseline: "फसल आधार लिअ", chooseImage: "पातक फोटो चुनू", analyzeImage: "फोटो विश्लेषण",
+        state: "राज्य/क्षेत्र", district: "जिला", season: "ऋतु", guide: "एहि क्षेत्रक भाषा", official: "आधिकारिक", common: "आम उपयोग", noRegion: "भाषाक जानकारी लेल राज्य वा केंद्रशासित प्रदेश चुनू।" },
+      ml: { language: "ആപ്പിന്റെ ഭാഷ", farmer: "കർഷകന്റെ പേര്", placeholder: "പേര് നൽകുക", welcome: "സ്വാഗതം",
+        profileNote: "നിങ്ങളുടെ പേര് ഈ ബ്രൗസറിൽ മാത്രം സൂക്ഷിക്കുന്നു.", translationNote: "നാവിഗേഷനും ഫോം നിയന്ത്രണങ്ങളും തിരഞ്ഞെടുത്ത ഭാഷയിലാണ്. ഉപദേശവും രോഗവിശകലനവും റിപ്പോർട്ടുകളും ഇംഗ്ലീഷിൽ തുടരും.",
+        navHome: "അവലോകനം", navCrop: "വിള നിർദേശം", navSoil: "മണ്ണ് വിശകലനം", navWeather: "കാലാവസ്ഥ", navIrrigation: "ജലസേചനം", navProfit: "ലാഭ പദ്ധതി", navDisease: "ഇല പരിശോധന",
+        recommend: "വിള നിർദേശിക്കുക", analyzeSoil: "മണ്ണ് വിശകലനം", getWeather: "കാലാവസ്ഥ കാണുക", planIrrigation: "ജലസേചന പദ്ധതി", estimateProfit: "ലാഭം കണക്കാക്കുക", loadBaseline: "വിള അടിസ്ഥാനവിവരം", chooseImage: "ഇലയുടെ ചിത്രം തിരഞ്ഞെടുക്കുക", analyzeImage: "ചിത്രം വിശകലനം",
+        state: "സംസ്ഥാനം/പ്രദേശം", district: "ജില്ല", season: "കാലം", guide: "ഈ പ്രദേശത്തെ ഭാഷകൾ", official: "ഔദ്യോഗികം", common: "സാധാരണ ഉപയോഗം", noRegion: "ഭാഷാ വിവരങ്ങൾക്ക് ഒരു സംസ്ഥാനമോ കേന്ദ്രഭരണ പ്രദേശമോ തിരഞ്ഞെടുക്കുക." },
+      mni: { language: "ꯑꯦꯞꯀꯤ ꯂꯣꯟ", farmer: "ꯂꯩꯉꯥꯛꯄꯒꯤ ꯃꯃꯤꯡ", placeholder: "ꯅꯪꯒꯤ ꯃꯃꯤꯡ ꯂꯤꯔꯣ", welcome: "ꯇꯔꯥꯝꯅꯥ ꯂꯥꯀꯄꯗꯥ",
+        profileNote: "ꯅꯪꯒꯤ ꯃꯃꯤꯡ ꯕ꯭ꯔꯥꯎꯖꯔ ꯑꯁꯤꯗꯥ ꯈꯛꯇꯃꯛ ꯊꯝꯃꯤ꯫", translationNote: "ꯅꯦꯕꯤꯒꯦꯁꯟ ꯑꯃꯁꯨꯡ ꯐꯣꯔꯃꯀꯤ ꯀꯟꯇ꯭ꯔꯣꯜ ꯈꯅꯕꯥ ꯂꯣꯟꯗꯥ ꯎꯠꯂꯤ꯫ ꯄꯥꯉ꯭ꯒꯜ ꯑꯃꯁꯨꯡ ꯔꯤꯄꯣꯔꯠ ꯏꯪꯂꯤꯁꯇꯥ ꯂꯩꯒꯅꯤ꯫",
+        navHome: "ꯑꯣꯚꯔꯚꯤꯌꯨ", navCrop: "ꯂꯝꯊꯝ ꯑꯣꯏꯕꯥ ꯄꯥꯉ꯭ꯒꯜ", navSoil: "ꯃꯩꯈꯣꯜ ꯑꯦꯅꯥꯂꯥꯏꯖ", navWeather: "ꯅꯨꯃꯤꯠ", navIrrigation: "ꯏꯁꯤꯡ ꯄꯤꯕ", navProfit: "ꯂꯥꯚ ꯄ꯭ꯂꯥꯟ", navDisease: "ꯄꯥꯟꯗꯝ ꯌꯦꯡꯕ",
+        recommend: "ꯂꯝ ꯑꯥꯏꯁꯤꯡ", analyzeSoil: "ꯃꯩꯈꯣꯜ ꯑꯦꯅꯥꯂꯥꯏꯖ", getWeather: "ꯅꯨꯃꯤꯠ ꯐꯪꯕ", planIrrigation: "ꯏꯁꯤꯡ ꯄꯤꯕꯒꯤ ꯄ꯭ꯂꯥꯟ", estimateProfit: "ꯂꯥꯚ ꯂꯦꯞꯄ", loadBaseline: "ꯂꯝ ꯑꯥꯏꯁꯤꯡ", chooseImage: "ꯄꯥꯟꯗꯝ ꯑꯃ ꯈꯜꯂꯨ", analyzeImage: "ꯑꯃ ꯑꯦꯅꯥꯂꯥꯏꯖ",
+        state: "ꯂꯩꯄꯥꯛ/ꯂꯝ", district: "ꯖꯤꯂꯥ", season: "ꯃꯇꯝ", guide: "ꯂꯝꯗꯨꯒꯤ ꯂꯣꯟ", official: "ꯑꯣꯐꯤꯁꯤꯌꯦꯜ", common: "ꯌꯥꯝꯅꯥ ꯁꯤꯖꯤꯟꯅꯩ", noRegion: "ꯂꯣꯟꯒꯤ ꯋꯥꯔꯣꯜ ꯈꯜꯂꯕꯥ ꯂꯩꯄꯥꯛ ꯑꯃ ꯈꯜꯂꯨ꯫" },
+      mr: { language: "ॲपची भाषा", farmer: "शेतकऱ्याचे नाव", placeholder: "तुमचे नाव लिहा", welcome: "स्वागत",
+        profileNote: "तुमचे नाव फक्त या ब्राउझरमध्ये साठवले जाते.", translationNote: "नेव्हिगेशन आणि फॉर्म नियंत्रणे निवडलेल्या भाषेत आहेत. सल्ला, रोग विश्लेषण आणि अहवाल इंग्रजीत राहतात.",
+        navHome: "आढावा", navCrop: "पीक सल्ला", navSoil: "माती विश्लेषण", navWeather: "हवामान", navIrrigation: "सिंचन", navProfit: "नफा नियोजन", navDisease: "पान तपासणी",
+        recommend: "पिकाची शिफारस", analyzeSoil: "माती विश्लेषण", getWeather: "हवामान मिळवा", planIrrigation: "सिंचन नियोजन", estimateProfit: "नफ्याचा अंदाज", loadBaseline: "पीक आधार लोड करा", chooseImage: "पानाचा फोटो निवडा", analyzeImage: "फोटोचे विश्लेषण",
+        state: "राज्य/प्रदेश", district: "जिल्हा", season: "हंगाम", guide: "या प्रदेशातील भाषा", official: "अधिकृत", common: "सामान्य वापरातील", noRegion: "भाषेची माहिती पाहण्यासाठी राज्य किंवा केंद्रशासित प्रदेश निवडा." },
+      ne: { language: "एपको भाषा", farmer: "किसानको नाम", placeholder: "आफ्नो नाम लेख्नुहोस्", welcome: "स्वागत छ",
+        profileNote: "तपाईंको नाम यही ब्राउजरमा मात्र सुरक्षित हुन्छ।", translationNote: "नेभिगेसन र फारमका नियन्त्रणहरू छानिएको भाषामा छन्। सुझाव, रोग विश्लेषण र प्रतिवेदन अंग्रेजीमा रहन्छन्।",
+        navHome: "अवलोकन", navCrop: "बाली सल्लाह", navSoil: "माटो विश्लेषण", navWeather: "मौसम", navIrrigation: "सिँचाइ", navProfit: "नाफा योजना", navDisease: "पात जाँच",
+        recommend: "बाली सिफारिस", analyzeSoil: "माटो विश्लेषण", getWeather: "मौसम हेर्नुहोस्", planIrrigation: "सिँचाइ योजना", estimateProfit: "नाफा अनुमान", loadBaseline: "बाली आधार लोड गर्नुहोस्", chooseImage: "पातको फोटो छान्नुहोस्", analyzeImage: "फोटो विश्लेषण",
+        state: "राज्य/क्षेत्र", district: "जिल्ला", season: "मौसम", guide: "यस क्षेत्रका भाषा", official: "आधिकारिक", common: "व्यापक प्रयोग", noRegion: "भाषा जानकारीका लागि राज्य वा केन्द्रशासित प्रदेश छान्नुहोस्।" },
+      or: { language: "ଆପ୍ ଭାଷା", farmer: "କୃଷକଙ୍କ ନାମ", placeholder: "ଆପଣଙ୍କ ନାମ ଲେଖନ୍ତୁ", welcome: "ସ୍ୱାଗତ",
+        profileNote: "ଆପଣଙ୍କ ନାମ କେବଳ ଏହି ବ୍ରାଉଜରରେ ସଞ୍ଚିତ ହୁଏ।", translationNote: "ନେଭିଗେସନ୍ ଏବଂ ଫର୍ମ ନିୟନ୍ତ୍ରଣ ଚୟନିତ ଭାଷାରେ ଅଛି। ପରାମର୍ଶ, ରୋଗ ବିଶ୍ଳେଷଣ ଏବଂ ରିପୋର୍ଟ ଇଂରାଜୀରେ ରହିବ।",
+        navHome: "ସମୀକ୍ଷା", navCrop: "ଫସଲ ପରାମର୍ଶ", navSoil: "ମାଟି ବିଶ୍ଳେଷଣ", navWeather: "ପାଣିପାଗ", navIrrigation: "ଜଳସେଚନ", navProfit: "ଲାଭ ଯୋଜନା", navDisease: "ପତ୍ର ଯାଞ୍ଚ",
+        recommend: "ଫସଲ ପରାମର୍ଶ", analyzeSoil: "ମାଟି ବିଶ୍ଳେଷଣ", getWeather: "ପାଣିପାଗ ଦେଖନ୍ତୁ", planIrrigation: "ଜଳସେଚନ ଯୋଜନା", estimateProfit: "ଲାଭ ଆକଳନ", loadBaseline: "ଫସଲ ଆଧାର ଆଣନ୍ତୁ", chooseImage: "ପତ୍ର ଛବି ବାଛନ୍ତୁ", analyzeImage: "ଛବି ବିଶ୍ଳେଷଣ",
+        state: "ରାଜ୍ୟ/ଅଞ୍ଚଳ", district: "ଜିଲ୍ଲା", season: "ଋତୁ", guide: "ଏହି ଅଞ୍ଚଳର ଭାଷା", official: "ସରକାରୀ", common: "ବ୍ୟାପକ ବ୍ୟବହୃତ", noRegion: "ଭାଷା ସୂଚନା ପାଇଁ ଏକ ରାଜ୍ୟ କିମ୍ବା କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳ ବାଛନ୍ତୁ।" },
+      pa: { language: "ਐਪ ਦੀ ਭਾਸ਼ਾ", farmer: "ਕਿਸਾਨ ਦਾ ਨਾਮ", placeholder: "ਆਪਣਾ ਨਾਮ ਲਿਖੋ", welcome: "ਜੀ ਆਇਆਂ ਨੂੰ",
+        profileNote: "ਤੁਹਾਡਾ ਨਾਮ ਸਿਰਫ਼ ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ।", translationNote: "ਨੇਵੀਗੇਸ਼ਨ ਅਤੇ ਫਾਰਮ ਕੰਟਰੋਲ ਚੁਣੀ ਭਾਸ਼ਾ ਵਿੱਚ ਹਨ। ਸਲਾਹ, ਰੋਗ ਵਿਸ਼ਲੇਸ਼ਣ ਅਤੇ ਰਿਪੋਰਟਾਂ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਰਹਿਣਗੀਆਂ।",
+        navHome: "ਝਲਕ", navCrop: "ਫ਼ਸਲ ਸਲਾਹ", navSoil: "ਮਿੱਟੀ ਵਿਸ਼ਲੇਸ਼ਣ", navWeather: "ਮੌਸਮ", navIrrigation: "ਸਿੰਚਾਈ", navProfit: "ਮੁਨਾਫ਼ਾ ਯੋਜਨਾ", navDisease: "ਪੱਤੇ ਦੀ ਜਾਂਚ",
+        recommend: "ਫ਼ਸਲ ਦੀ ਸਿਫ਼ਾਰਸ਼", analyzeSoil: "ਮਿੱਟੀ ਦੀ ਜਾਂਚ", getWeather: "ਮੌਸਮ ਵੇਖੋ", planIrrigation: "ਸਿੰਚਾਈ ਦੀ ਯੋਜਨਾ", estimateProfit: "ਮੁਨਾਫ਼ੇ ਦਾ ਅੰਦਾਜ਼ਾ", loadBaseline: "ਫ਼ਸਲ ਦਾ ਅਧਾਰ ਲੋਡ ਕਰੋ", chooseImage: "ਪੱਤੇ ਦੀ ਤਸਵੀਰ ਚੁਣੋ", analyzeImage: "ਤਸਵੀਰ ਦੀ ਜਾਂਚ",
+        state: "ਰਾਜ/ਖੇਤਰ", district: "ਜ਼ਿਲ੍ਹਾ", season: "ਮੌਸਮ", guide: "ਇਸ ਖੇਤਰ ਦੀਆਂ ਭਾਸ਼ਾਵਾਂ", official: "ਸਰਕਾਰੀ", common: "ਆਮ ਵਰਤੋਂ", noRegion: "ਭਾਸ਼ਾ ਦੀ ਜਾਣਕਾਰੀ ਲਈ ਰਾਜ ਜਾਂ ਕੇਂਦਰ ਸ਼ਾਸਿਤ ਪ੍ਰਦੇਸ਼ ਚੁਣੋ।" },
+      sa: { language: "अनुप्रयोगस्य भाषा", farmer: "कृषकस्य नाम", placeholder: "स्वनाम लिखतु", welcome: "स्वागतम्",
+        profileNote: "भवतः नाम केवलम् अस्मिन् ब्राउज़रे सुरक्षितम्।", translationNote: "सञ्चारः तथा प्रपत्रनियन्त्रणानि चयनितभाषायाम्। परामर्शः, रोगविश्लेषणं, प्रतिवेदनानि च आङ्ग्लभाषायाम्।",
+        navHome: "सिंहावलोकनम्", navCrop: "सस्यपरामर्शः", navSoil: "मृद्विश्लेषणम्", navWeather: "वातावरणम्", navIrrigation: "सेचनम्", navProfit: "लाभयोजना", navDisease: "पत्रपरीक्षा",
+        recommend: "सस्यानि सूचयतु", analyzeSoil: "मृदं विश्लेषयतु", getWeather: "वातावरणं पश्यतु", planIrrigation: "सेचनयोजना", estimateProfit: "लाभम् अनुमानयतु", loadBaseline: "सस्याधारं आनयतु", chooseImage: "पत्रचित्रं चिनोतु", analyzeImage: "चित्रं विश्लेषयतु",
+        state: "राज्यम्/प्रदेशः", district: "मण्डलम्", season: "ऋतुः", guide: "अस्य प्रदेशस्य भाषाः", official: "शासकीयम्", common: "सामान्यप्रयोगः", noRegion: "भाषाज्ञानाय राज्यं वा केन्द्रशासितप्रदेशं चिनोतु।" },
+      sat: { language: "ᱮᱯ ᱨᱚᱲ", farmer: "ᱠᱤᱥᱟᱹᱱ ᱧᱩᱛᱩᱢ", placeholder: "ᱟᱢᱟᱜ ᱧᱩᱛᱩᱢ ᱚᱞ ᱢᱮ", welcome: "ᱡᱚᱦᱟᱨ",
+        profileNote: "ᱟᱢᱟᱜ ᱧᱩᱛᱩᱢ ᱱᱚᱣᱟ ᱵᱨᱟᱣᱡᱟᱨ ᱨᱮ ᱮᱠᱟᱞᱟᱜ ᱛᱟᱦᱮᱱᱟ।", translationNote: "ᱱᱮᱵᱷᱤᱜᱮᱥᱚᱱ ᱟᱨ ᱯᱷᱚᱨᱢ ᱵᱟᱪᱷᱟᱣ ᱨᱚᱲ ᱨᱮ ᱧᱮᱞᱚᱜᱼᱟ। ᱥᱚᱞᱦᱟ, ᱨᱤᱯᱚᱨᱴ ᱤᱝᱨᱟᱹᱡᱤ ᱨᱮᱜᱮᱭᱟ।",
+        navHome: "ᱧᱮᱞ ᱢᱮ", navCrop: "ᱯᱷᱚᱥᱚᱞ ᱥᱚᱞᱦᱟ", navSoil: "ᱦᱟᱥᱟ ᱵᱤᱥᱞᱮᱥᱚᱱ", navWeather: "ᱢᱚᱥᱚᱢ", navIrrigation: "ᱫᱟᱜ ᱮᱢ", navProfit: "ᱞᱟᱵᱷ ᱯᱞᱟᱱ", navDisease: "ᱥᱟᱠᱟᱢ ᱧᱮᱞ",
+        recommend: "ᱯᱷᱚᱥᱚᱞ ᱥᱚᱞᱦᱟ", analyzeSoil: "ᱦᱟᱥᱟ ᱵᱤᱥᱞᱮᱥᱚᱱ", getWeather: "ᱢᱚᱥᱚᱢ ᱧᱮᱞ", planIrrigation: "ᱫᱟᱜ ᱯᱞᱟᱱ", estimateProfit: "ᱞᱟᱵᱷ ᱦᱤᱥᱟᱹᱵ", loadBaseline: "ᱯᱷᱚᱥᱚᱞ ᱵᱮᱥᱞᱟᱭᱤᱱ", chooseImage: "ᱥᱟᱠᱟᱢ ᱯᱷᱚᱴᱚ ᱵᱟᱪᱷᱟᱣ", analyzeImage: "ᱯᱷᱚᱴᱚ ᱵᱤᱥᱞᱮᱥᱚᱱ",
+        state: "ᱨᱟᱡᱽᱭᱚ/ᱴᱚᱴᱷᱟ", district: "ᱡᱤᱞᱟ", season: "ᱢᱚᱥᱚᱢ", guide: "ᱱᱚᱣᱟ ᱴᱚᱴᱷᱟ ᱨᱮᱭᱟᱜ ᱨᱚᱲ", official: "ᱥᱚᱨᱠᱟᱨᱤ", common: "ᱟᱢᱚᱞ ᱨᱮ", noRegion: "ᱨᱚᱲ ᱵᱟᱰᱟᱭ ᱞᱟᱹᱜᱤᱫ ᱨᱟᱡᱽᱭᱚ ᱵᱟᱪᱷᱟᱣ ᱢᱮ।" },
+      sd: { language: "ايپ جي ٻولي", farmer: "هاري جو نالو", placeholder: "پنهنجو نالو لکو", welcome: "ڀليڪار",
+        profileNote: "توهان جو نالو رڳو هن برائوزر ۾ محفوظ آهي.", translationNote: "مينيو ۽ فارم جا بٽڻ چونڊيل ٻوليءَ ۾ آهن. صلاح، بيماريءَ جو تجزيو ۽ رپورٽون انگريزيءَ ۾ رهن ٿيون.",
+        navHome: "جائزو", navCrop: "فصل جي صلاح", navSoil: "مٽيءَ جو تجزيو", navWeather: "موسم", navIrrigation: "آبپاشي", navProfit: "منافعي جي رٿ", navDisease: "پن جي جاچ",
+        recommend: "فصل جي صلاح ڏيو", analyzeSoil: "مٽيءَ جو تجزيو", getWeather: "موسم ڏسو", planIrrigation: "آبپاشيءَ جي رٿ", estimateProfit: "منافعو ڳڻيو", loadBaseline: "فصل جو بنياد آڻيو", chooseImage: "پن جي تصوير چونڊيو", analyzeImage: "تصوير جو تجزيو",
+        state: "رياست/علائقو", district: "ضلعو", season: "موسم", guide: "هن علائقي جون ٻوليون", official: "سرڪاري", common: "عام استعمال", noRegion: "ٻوليءَ جي ڄاڻ لاءِ رياست يا يونين ٽيريٽري چونڊيو." },
+      ta: { language: "செயலி மொழி", farmer: "விவசாயி பெயர்", placeholder: "உங்கள் பெயரை உள்ளிடுங்கள்", welcome: "வரவேற்கிறோம்",
+        profileNote: "உங்கள் பெயர் இந்த உலாவியில் மட்டும் சேமிக்கப்படும்.", translationNote: "வழிசெலுத்தலும் படிவக் கட்டுப்பாடுகளும் தேர்ந்த மொழியில் உள்ளன. ஆலோசனை, நோய் பகுப்பாய்வு மற்றும் அறிக்கைகள் ஆங்கிலத்தில் இருக்கும்.",
+        navHome: "கண்ணோட்டம்", navCrop: "பயிர் ஆலோசனை", navSoil: "மண் பகுப்பாய்வு", navWeather: "வானிலை", navIrrigation: "நீர்ப்பாசனம்", navProfit: "லாபத் திட்டம்", navDisease: "இலைச் சோதனை",
+        recommend: "பயிர்களைப் பரிந்துரைக்கவும்", analyzeSoil: "மண்ணைப் பகுப்பாய்வு", getWeather: "வானிலையைப் பெறுக", planIrrigation: "நீர்ப்பாசனத் திட்டம்", estimateProfit: "லாபத்தை மதிப்பிடுக", loadBaseline: "பயிர் அடிப்படைத் தரவு", chooseImage: "இலைப் படத்தைத் தேர்ந்தெடுக்கவும்", analyzeImage: "படத்தைப் பகுப்பாய்வு",
+        state: "மாநிலம்/பகுதி", district: "மாவட்டம்", season: "பருவம்", guide: "இந்தப் பகுதியின் மொழிகள்", official: "அதிகாரப்பூர்வம்", common: "பரவலாகப் பயன்படும்", noRegion: "மொழி வழிகாட்டுதலுக்கு மாநிலம் அல்லது யூனியன் பிரதேசத்தைத் தேர்ந்தெடுக்கவும்." },
+      te: { language: "యాప్ భాష", farmer: "రైతు పేరు", placeholder: "మీ పేరు నమోదు చేయండి", welcome: "స్వాగతం",
+        profileNote: "మీ పేరు ఈ బ్రౌజర్‌లో మాత్రమే భద్రపరచబడుతుంది.", translationNote: "నావిగేషన్ మరియు ఫారమ్ నియంత్రణలు ఎంచుకున్న భాషలో ఉంటాయి. సలహాలు, వ్యాధి విశ్లేషణ, నివేదికలు ఆంగ్లంలో ఉంటాయి.",
+        navHome: "అవలోకనం", navCrop: "పంట సలహా", navSoil: "నేల విశ్లేషణ", navWeather: "వాతావరణం", navIrrigation: "నీటిపారుదల", navProfit: "లాభ ప్రణాళిక", navDisease: "ఆకు తనిఖీ",
+        recommend: "పంటలను సూచించండి", analyzeSoil: "నేలను విశ్లేషించండి", getWeather: "వాతావరణం పొందండి", planIrrigation: "నీటిపారుదల ప్రణాళిక", estimateProfit: "లాభం అంచనా", loadBaseline: "పంట ప్రాథమిక వివరాలు", chooseImage: "ఆకు చిత్రాన్ని ఎంచుకోండి", analyzeImage: "చిత్రాన్ని విశ్లేషించండి",
+        state: "రాష్ట్రం/ప్రాంతం", district: "జిల్లా", season: "సీజన్", guide: "ఈ ప్రాంత భాషలు", official: "అధికారిక", common: "విస్తృతంగా వాడే", noRegion: "భాషా మార్గదర్శకానికి రాష్ట్రం లేదా కేంద్రపాలిత ప్రాంతాన్ని ఎంచుకోండి." },
+      ur: { language: "ایپ کی زبان", farmer: "کسان کا نام", placeholder: "اپنا نام لکھیں", welcome: "خوش آمدید",
+        profileNote: "آپ کا نام صرف اسی براؤزر میں محفوظ ہوتا ہے۔", translationNote: "نیویگیشن اور فارم کے بٹن منتخب زبان میں ہیں۔ مشورے، بیماری کا تجزیہ اور رپورٹیں انگریزی میں رہیں گی۔",
+        navHome: "جائزہ", navCrop: "فصل کا مشورہ", navSoil: "مٹی کا تجزیہ", navWeather: "موسم", navIrrigation: "آبپاشی", navProfit: "منافع کی منصوبہ بندی", navDisease: "پتے کی جانچ",
+        recommend: "فصل تجویز کریں", analyzeSoil: "مٹی کا تجزیہ", getWeather: "موسم دیکھیں", planIrrigation: "آبپاشی کی منصوبہ بندی", estimateProfit: "منافع کا اندازہ", loadBaseline: "فصل کی بنیادی معلومات", chooseImage: "پتے کی تصویر چنیں", analyzeImage: "تصویر کا تجزیہ",
+        state: "ریاست/علاقہ", district: "ضلع", season: "موسم", guide: "اس علاقے کی زبانیں", official: "سرکاری", common: "عام طور پر بولی جانے والی", noRegion: "زبان کی معلومات کے لیے ریاست یا مرکز کے زیر انتظام علاقہ منتخب کریں۔" }
     };
+    const FIELD_TEXT = {
+      en: ["Nitrogen (N)", "Phosphorus (P)", "Potassium (K)", "Soil pH", "Temperature (°C)", "Humidity (%)", "Rainfall (mm)"],
+      as: ["নাইট্ৰজেন (N)", "ফছফৰাছ (P)", "পটাছিয়াম (K)", "মাটিৰ pH", "তাপমাত্ৰা (°C)", "আৰ্দ্ৰতা (%)", "বৰষুণ (mm)"],
+      bn: ["নাইট্রোজেন (N)", "ফসফরাস (P)", "পটাশিয়াম (K)", "মাটির pH", "তাপমাত্রা (°C)", "আর্দ্রতা (%)", "বৃষ্টিপাত (mm)"],
+      brx: ["नाइट्र'जेन (N)", "फसफरस (P)", "पटासियम (K)", "माटिनि pH", "बायजोम (°C)", "आर्द्रता (%)", "बारिस (mm)"],
+      doi: ["नाइट्रोजन (N)", "फास्फोरस (P)", "पोटाशियम (K)", "मिट्टी दा pH", "तापमान (°C)", "नमी (%)", "बरखा (mm)"],
+      gu: ["નાઇટ્રોજન (N)", "ફોસ્ફરસ (P)", "પોટેશિયમ (K)", "જમીનનો pH", "તાપમાન (°C)", "ભેજ (%)", "વરસાદ (mm)"],
+      hi: ["नाइट्रोजन (N)", "फॉस्फोरस (P)", "पोटैशियम (K)", "मिट्टी का pH", "तापमान (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      kn: ["ಸಾರಜನಕ (N)", "ರಂಜಕ (P)", "ಪೊಟ್ಯಾಸಿಯಮ್ (K)", "ಮಣ್ಣಿನ pH", "ತಾಪಮಾನ (°C)", "ಆರ್ದ್ರತೆ (%)", "ಮಳೆ (mm)"],
+      ks: ["نائٹروجن (N)", "فاسفورس (P)", "پوٹاشیم (K)", "مٹی ہُند pH", "درجہ حرارت (°C)", "نمی (%)", "بارش (mm)"],
+      kok: ["नायट्रोजन (N)", "फॉस्फरस (P)", "पोटॅशियम (K)", "मातीचो pH", "तापमान (°C)", "आर्द्रता (%)", "पावस (mm)"],
+      mai: ["नाइट्रोजन (N)", "फॉस्फोरस (P)", "पोटैशियम (K)", "माटिक pH", "तापमान (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      ml: ["നൈട്രജൻ (N)", "ഫോസ്ഫറസ് (P)", "പൊട്ടാസ്യം (K)", "മണ്ണിന്റെ pH", "താപനില (°C)", "ഈർപ്പം (%)", "മഴ (mm)"],
+      mni: ["ꯅꯥꯏꯇ꯭ꯔꯣꯖꯦꯟ (N)", "ꯐꯣꯁꯐꯣꯔꯁ (P)", "ꯄꯣꯇꯥꯁꯤꯌꯝ (K)", "ꯃꯩꯈꯣꯜꯒꯤ pH", "ꯃꯤꯠꯇꯥꯝ (°C)", "ꯑꯥꯔꯗ꯭ꯔꯇꯥ (%)", "ꯅꯨꯡꯁꯤꯠ (mm)"],
+      mr: ["नायट्रोजन (N)", "फॉस्फरस (P)", "पोटॅशियम (K)", "मातीचा pH", "तापमान (°C)", "आर्द्रता (%)", "पाऊस (mm)"],
+      ne: ["नाइट्रोजन (N)", "फस्फोरस (P)", "पोटासियम (K)", "माटोको pH", "तापक्रम (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      or: ["ନାଇଟ୍ରୋଜେନ୍ (N)", "ଫସ୍‌ଫରସ୍ (P)", "ପୋଟାସିୟମ୍ (K)", "ମାଟିର pH", "ତାପମାତ୍ରା (°C)", "ଆର୍ଦ୍ରତା (%)", "ବର୍ଷା (mm)"],
+      pa: ["ਨਾਈਟ੍ਰੋਜਨ (N)", "ਫਾਸਫੋਰਸ (P)", "ਪੋਟਾਸ਼ੀਅਮ (K)", "ਮਿੱਟੀ ਦਾ pH", "ਤਾਪਮਾਨ (°C)", "ਨਮੀ (%)", "ਮੀਂਹ (mm)"],
+      sa: ["नाइट्रोजनम् (N)", "फॉस्फोरसः (P)", "पोटैशियमम् (K)", "मृदायाः pH", "तापमानम् (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      sat: ["ᱱᱟᱭᱴᱨᱚᱡᱮᱱ (N)", "ᱯᱷᱚᱥᱯᱷᱚᱨᱚᱥ (P)", "ᱯᱚᱴᱟᱥᱤᱭᱚᱢ (K)", "ᱦᱟᱥᱟ pH", "ᱛᱟᱯᱟᱢᱟᱱ (°C)", "ᱟᱨᱫᱨᱚᱛᱟ (%)", "ᱜᱟᱜᱮ (mm)"],
+      sd: ["نائٽروجن (N)", "فاسفورس (P)", "پوٽاشيم (K)", "مٽيءَ جو pH", "گرمي پد (°C)", "نمي (%)", "برسات (mm)"],
+      ta: ["நைட்ரஜன் (N)", "பாஸ்பரஸ் (P)", "பொட்டாசியம் (K)", "மண்ணின் pH", "வெப்பநிலை (°C)", "ஈரப்பதம் (%)", "மழைப்பொழிவு (mm)"],
+      te: ["నత్రజని (N)", "భాస్వరం (P)", "పొటాషియం (K)", "నేల pH", "ఉష్ణోగ్రత (°C)", "తేమ (%)", "వర్షపాతం (mm)"],
+      ur: ["نائٹروجن (N)", "فاسفورس (P)", "پوٹاشیم (K)", "مٹی کا pH", "درجہ حرارت (°C)", "نمی (%)", "بارش (mm)"]
+    };
+    const FIELD_KEYS = ["nitrogen", "phosphorus", "potassium", "soilPH", "temperature", "humidity", "rainfall"];
+    Object.entries(FIELD_TEXT).forEach(([language, values]) => {
+      values.forEach((value, index) => { TEXT[language][FIELD_KEYS[index]] = value; });
+    });
+    const EXTRA_TEXT = {
+      en: ["API connected", "City or district", "Select a state or union territory", "Select a district", "Select a state first", "Principal languages only; additional local and tribal languages are not listed."],
+      as: ["API সংযুক্ত", "চহৰ বা জিলা", "ৰাজ্য বা কেন্দ্ৰীয় শাসিত অঞ্চল বাছক", "জিলা বাছক", "আগতে এখন ৰাজ্য বাছক", "প্ৰধান ভাষাসমূহহে দিয়া হৈছে; স্থানীয় আৰু জনজাতীয় ভাষা অন্তৰ্ভুক্ত নহ'বও পাৰে।"],
+      bn: ["API সংযুক্ত", "শহর বা জেলা", "রাজ্য বা কেন্দ্রশাসিত অঞ্চল বেছে নিন", "জেলা বেছে নিন", "আগে একটি রাজ্য বেছে নিন", "শুধু প্রধান ভাষাগুলি; অন্যান্য স্থানীয় ও আদিবাসী ভাষা তালিকায় নেই।"],
+      brx: ["API ज'गा", "सहर एबा जिला", "राज्य एबा UT सायख'", "जिला सायख'", "आगोलाव राज्य सायख'", "गुबै रावखौनो दिनाय जाबाय; गुबै जायगानि आरो आदिबासि रावफोर नङा।"],
+      doi: ["API जुड़दा ऐ", "शैहर जां जिला", "राज्य जां केंद्र शासित प्रदेश चुनो", "जिला चुनो", "पैह्लें राज्य चुनो", "सिर्फ मुख्य भाशां; बाकी स्थानीय ते आदिवासी भाशां सूची च नेईं।"],
+      gu: ["API જોડાયેલ છે", "શહેર અથવા જિલ્લો", "રાજ્ય અથવા કેન્દ્રશાસિત પ્રદેશ પસંદ કરો", "જિલ્લો પસંદ કરો", "પહેલાં રાજ્ય પસંદ કરો", "માત્ર મુખ્ય ભાષાઓ; અન્ય સ્થાનિક અને આદિવાસી ભાષાઓ સૂચિમાં નથી."],
+      hi: ["API जुड़ा है", "शहर या ज़िला", "राज्य या केंद्रशासित प्रदेश चुनें", "ज़िला चुनें", "पहले राज्य चुनें", "यह केवल प्रमुख भाषाएँ हैं; अन्य स्थानीय और जनजातीय भाषाएँ सूची में नहीं हैं।"],
+      kn: ["API ಸಂಪರ್ಕಗೊಂಡಿದೆ", "ನಗರ ಅಥವಾ ಜಿಲ್ಲೆ", "ರಾಜ್ಯ ಅಥವಾ ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶ ಆಯ್ಕೆಮಾಡಿ", "ಜಿಲ್ಲೆ ಆಯ್ಕೆಮಾಡಿ", "ಮೊದಲು ರಾಜ್ಯ ಆಯ್ಕೆಮಾಡಿ", "ಪ್ರಮುಖ ಭಾಷೆಗಳು ಮಾತ್ರ; ಇತರ ಸ್ಥಳೀಯ ಮತ್ತು ಬುಡಕಟ್ಟು ಭಾಷೆಗಳು ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ."],
+      ks: ["API رابطہٕ چھُ", "شہر یا ضلع", "ریاست یا یونین ٹیریٹری ژاریو", "ضلع ژاریو", "پہلے ریاست ژاریو", "صرف اہم زبانہٕ؛ باقی مقامی تہٕ قبائلی زبانہٕ فہرستس منز چھِ نَہ۔"],
+      kok: ["API जोडला", "शार वा जिल्लो", "राज्य वा केंद्रशासित प्रदेश निवडात", "जिल्लो निवडात", "आदीं राज्य निवडात", "मुखेल भासोच; हेर स्थानिक आनी आदिवासी भासो ह्या वळेरेंत नात."],
+      mai: ["API जुड़ल अछि", "शहर वा जिला", "राज्य वा केंद्रशासित प्रदेश चुनू", "जिला चुनू", "पहिने राज्य चुनू", "मुख्य भाषासभ मात्र; अन्य स्थानीय आ जनजातीय भाषा सूचीमे नहि अछि।"],
+      ml: ["API ബന്ധിപ്പിച്ചു", "നഗരം അല്ലെങ്കിൽ ജില്ല", "സംസ്ഥാനം അല്ലെങ്കിൽ കേന്ദ്രഭരണ പ്രദേശം തിരഞ്ഞെടുക്കുക", "ജില്ല തിരഞ്ഞെടുക്കുക", "ആദ്യം സംസ്ഥാനം തിരഞ്ഞെടുക്കുക", "പ്രധാന ഭാഷകൾ മാത്രം; മറ്റു പ്രാദേശിക, ഗോത്ര ഭാഷകൾ പട്ടികയിൽ ഇല്ല."],
+      mni: ["API ꯁꯝꯅꯥ ꯂꯩ", "ꯈꯣꯡꯄꯣꯛ ꯅꯠꯇ꯭ꯔꯒ ꯖꯤꯂꯥ", "ꯂꯩꯄꯥꯛ ꯅꯠꯇ꯭ꯔꯒ UT ꯈꯜꯂꯨ", "ꯖꯤꯂꯥ ꯈꯜꯂꯨ", "ꯍꯟꯗꯣꯛꯄꯗ ꯂꯩꯄꯥꯛ ꯈꯜꯂꯨ", "ꯃꯔꯨ ꯂꯣꯟꯁꯤꯡ ꯈꯛꯇꯃꯛ; ꯑꯇꯩ ꯂꯣꯟꯁꯤꯡ ꯌꯥꯎꯗꯦ꯫"],
+      mr: ["API जोडले", "शहर किंवा जिल्हा", "राज्य किंवा केंद्रशासित प्रदेश निवडा", "जिल्हा निवडा", "आधी राज्य निवडा", "फक्त प्रमुख भाषा; इतर स्थानिक आणि आदिवासी भाषा सूचीमध्ये नाहीत."],
+      ne: ["API जोडिएको छ", "सहर वा जिल्ला", "राज्य वा केन्द्रशासित प्रदेश छान्नुहोस्", "जिल्ला छान्नुहोस्", "पहिले राज्य छान्नुहोस्", "मुख्य भाषाहरू मात्र; अन्य स्थानीय र आदिवासी भाषा सूचीमा छैनन्।"],
+      or: ["API ସଂଯୁକ୍ତ", "ସହର କିମ୍ବା ଜିଲ୍ଲା", "ରାଜ୍ୟ କିମ୍ବା କେନ୍ଦ୍ରଶାସିତ ଅଞ୍ଚଳ ବାଛନ୍ତୁ", "ଜିଲ୍ଲା ବାଛନ୍ତୁ", "ପ୍ରଥମେ ରାଜ୍ୟ ବାଛନ୍ତୁ", "କେବଳ ପ୍ରମୁଖ ଭାଷା; ଅନ୍ୟ ସ୍ଥାନୀୟ ଓ ଆଦିବାସୀ ଭାଷା ତାଲିକାରେ ନାହିଁ।"],
+      pa: ["API ਜੁੜਿਆ ਹੋਇਆ", "ਸ਼ਹਿਰ ਜਾਂ ਜ਼ਿਲ੍ਹਾ", "ਰਾਜ ਜਾਂ ਕੇਂਦਰ ਸ਼ਾਸਿਤ ਪ੍ਰਦੇਸ਼ ਚੁਣੋ", "ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ", "ਪਹਿਲਾਂ ਰਾਜ ਚੁਣੋ", "ਸਿਰਫ਼ ਮੁੱਖ ਭਾਸ਼ਾਵਾਂ; ਹੋਰ ਸਥਾਨਕ ਅਤੇ ਕਬਾਇਲੀ ਭਾਸ਼ਾਵਾਂ ਸੂਚੀ ਵਿੱਚ ਨਹੀਂ ਹਨ।"],
+      sa: ["API सम्बद्धम्", "नगरम् वा मण्डलम्", "राज्यं वा केन्द्रशासितप्रदेशं चिनोतु", "मण्डलं चिनोतु", "प्रथमं राज्यं चिनोतु", "मुख्यभाषाः एव; अन्याः स्थानीयाः जनजातीयभाषाः न अत्र सन्ति।"],
+      sat: ["API ᱡᱚᱯᱚᱲᱟᱜ", "ᱥᱚᱦᱚᱨ ᱵᱟᱝ ᱡᱤᱞᱟ", "ᱨᱟᱡᱽᱭᱚ ᱵᱟᱝ UT ᱵᱟᱪᱷᱟᱣ ᱢᱮ", "ᱡᱤᱞᱟ ᱵᱟᱪᱷᱟᱣ ᱢᱮ", "ᱞᱟᱦᱟ ᱨᱮ ᱨᱟᱡᱽᱭᱚ ᱵᱟᱪᱷᱟᱣ ᱢᱮ", "ᱢᱩᱬᱩᱛ ᱨᱚᱲ ᱠᱚ ᱮᱠᱟᱞᱟ; ᱟᱨ ᱴᱚᱴᱷᱟ ᱨᱚᱲ ᱠᱚ ᱵᱟᱝ ᱢᱮᱱᱟᱜᱼᱟ।"],
+      sd: ["API ڳنڍيل آهي", "شهر يا ضلعو", "رياست يا يونين ٽيريٽري چونڊيو", "ضلعو چونڊيو", "پهريان رياست چونڊيو", "رڳو اهم ٻوليون؛ ٻيون مقامي ۽ قبائلي ٻوليون فهرست ۾ شامل ناهن."],
+      ta: ["API இணைக்கப்பட்டது", "நகரம் அல்லது மாவட்டம்", "மாநிலம் அல்லது யூனியன் பிரதேசத்தைத் தேர்ந்தெடுக்கவும்", "மாவட்டத்தைத் தேர்ந்தெடுக்கவும்", "முதலில் மாநிலத்தைத் தேர்ந்தெடுக்கவும்", "முக்கிய மொழிகள் மட்டுமே; பிற உள்ளூர் மற்றும் பழங்குடி மொழிகள் பட்டியலில் இல்லை."],
+      te: ["API అనుసంధానమైంది", "నగరం లేదా జిల్లా", "రాష్ట్రం లేదా కేంద్రపాలిత ప్రాంతాన్ని ఎంచుకోండి", "జిల్లాను ఎంచుకోండి", "ముందుగా రాష్ట్రాన్ని ఎంచుకోండి", "ప్రధాన భాషలు మాత్రమే; ఇతర స్థానిక, గిరిజన భాషలు జాబితాలో లేవు."],
+      ur: ["API منسلک ہے", "شہر یا ضلع", "ریاست یا یونین ٹیریٹری منتخب کریں", "ضلع منتخب کریں", "پہلے ریاست منتخب کریں", "صرف اہم زبانیں؛ دیگر مقامی اور قبائلی زبانیں فہرست میں شامل نہیں۔"]
+    };
+    const EXTRA_KEYS = ["apiConnected", "cityDistrict", "selectState", "selectDistrict", "selectStateFirst", "principalOnly"];
+    Object.entries(EXTRA_TEXT).forEach(([language, values]) => {
+      values.forEach((value, index) => { TEXT[language][EXTRA_KEYS[index]] = value; });
+    });
+    const titleKeys = {
+      home: "navHome", crop: "navCrop", soil: "navSoil", weather: "navWeather",
+      irrigation: "navIrrigation", profit: "navProfit", disease: "navDisease"
+    };
+    let activeLanguage = "en";
     const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
     const format = (value) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+    const textFor = (key) => (TEXT[activeLanguage] && TEXT[activeLanguage][key]) || TEXT.en[key] || "";
+    let activeView = "home";
+    let regionLanguageGuide = {};
+    let profileStorageAvailable = true;
+
+    function updateFarmerGreeting() {
+      const name = document.getElementById("farmer-name").value.trim();
+      document.getElementById("farmer-greeting").textContent =
+        name ? `${textFor("welcome")}, ${name}` : `${textFor("welcome")} ROOTX`;
+    }
+
+    function applyLanguage(code) {
+      const selectedLanguage = LANGUAGES.find((language) => language.code === code);
+      activeLanguage = selectedLanguage ? selectedLanguage.code : "en";
+      document.documentElement.lang = selectedLanguage ? selectedLanguage.locale : "en-IN";
+      document.documentElement.dir = ["ks", "sd", "ur"].includes(activeLanguage) ? "rtl" : "ltr";
+      document.querySelectorAll("[data-i18n]").forEach((element) => {
+        const translated = textFor(element.dataset.i18n);
+        if (translated) element.textContent = translated;
+      });
+      document.getElementById("farmer-name").placeholder = textFor("placeholder");
+      document.getElementById("farmer-name").setAttribute("aria-label", textFor("farmer"));
+      document.getElementById("ui-language").setAttribute("aria-label", textFor("language"));
+      if (!profileStorageAvailable) {
+        document.getElementById("profile-note").textContent =
+          "This browser blocks local storage; the name will be cleared when you close this page.";
+      }
+      updateFarmerGreeting();
+      document.getElementById("page-title").textContent = textFor(titleKeys[activeView]);
+      updateLocationPrompts();
+      updateRegionLanguageGuide();
+    }
+
+    function updateLocationPrompts() {
+      const state = document.getElementById("crop-state");
+      const district = document.getElementById("crop-district");
+      if (state.options.length) state.options[0].textContent = textFor("selectState");
+      if (district.options.length) {
+        district.options[0].textContent = state.value
+          ? textFor("selectDistrict")
+          : textFor("selectStateFirst");
+      }
+    }
+
+    function updateRegionLanguageGuide() {
+      const target = document.getElementById("region-language-guide");
+      const state = document.getElementById("crop-state").value;
+      const guide = regionLanguageGuide[state];
+      if (!guide || (!guide.official.length && !guide.widely_used.length)) {
+        target.textContent = textFor("noRegion");
+        return;
+      }
+      const displayLanguageName = (name) => {
+        const language = LANGUAGES.find((item) => item.english === name);
+        return language ? `${name} (${language.native})` : name;
+      };
+      const languageLine = (label, values) => values.length
+        ? `<p><strong>${esc(label)}:</strong> ${values.map((name) => `<bdi>${esc(displayLanguageName(name))}</bdi>`).join(", ")}</p>`
+        : "";
+      target.innerHTML = `<strong>${esc(textFor("guide"))}: ${esc(state)}</strong>` +
+        languageLine(textFor("official"), guide.official) +
+        languageLine(textFor("common"), guide.widely_used) +
+        `<small>${esc(textFor("principalOnly"))}</small>`;
+    }
 
     function showView(name) {
+      activeView = name;
       document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${name}`));
       document.querySelectorAll("nav button[data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
-      document.getElementById("page-title").textContent = titles[name] || titles.home;
+      document.getElementById("page-title").textContent = textFor(titleKeys[name] || titleKeys.home);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
@@ -418,25 +696,75 @@
     });
 
     async function initialize() {
+      const languageSelect = document.getElementById("ui-language");
+      languageSelect.innerHTML = LANGUAGES.map((language) =>
+        `<option value="${language.code}">${esc(language.native)} — ${esc(language.english)}</option>`
+      ).join("");
+      const farmerName = document.getElementById("farmer-name");
+      let savedLanguage = "en";
+      try {
+        savedLanguage = localStorage.getItem("rootx-ui-language") || "en";
+        farmerName.value = localStorage.getItem("rootx-farmer-name") || "";
+      } catch (error) {
+        profileStorageAvailable = false;
+        console.error("Could not read ROOTX browser preferences.", error);
+      }
+      languageSelect.value = LANGUAGES.some((language) => language.code === savedLanguage) ? savedLanguage : "en";
+      applyLanguage(languageSelect.value);
+      languageSelect.addEventListener("change", () => {
+        applyLanguage(languageSelect.value);
+        if (profileStorageAvailable) {
+          try {
+            localStorage.setItem("rootx-ui-language", languageSelect.value);
+          } catch (error) {
+            profileStorageAvailable = false;
+            console.error("Could not save the ROOTX language preference.", error);
+            applyLanguage(languageSelect.value);
+          }
+        }
+      });
+      farmerName.addEventListener("input", () => {
+        updateFarmerGreeting();
+        if (profileStorageAvailable) {
+          try {
+            localStorage.setItem("rootx-farmer-name", farmerName.value);
+          } catch (error) {
+            profileStorageAvailable = false;
+            console.error("Could not save the ROOTX farmer name.", error);
+            applyLanguage(languageSelect.value);
+          }
+        }
+      });
       try {
         const meta = await request("/api/meta");
+        regionLanguageGuide = meta.region_languages || {};
         fillCropSelect(document.querySelectorAll(".crop-select")[0], meta.crops);
         fillCropSelect(document.querySelectorAll(".crop-select")[1], meta.crops);
         document.querySelectorAll(".crop-select").forEach((select) => select.value = "rice");
         const cropState = document.getElementById("crop-state");
         const cropDistrict = document.getElementById("crop-district");
-        cropState.innerHTML = '<option value="" selected disabled>Select a state or union territory</option>' +
+        cropState.innerHTML = `<option value="" selected disabled>${esc(textFor("selectState"))}</option>` +
           Object.keys(meta.regions).map((region) => `<option value="${esc(region)}">${esc(region)}</option>`).join("");
         const updateDistrictOptions = () => {
           const region = meta.regions[cropState.value];
           const districts = region ? region.districts : [];
-          cropDistrict.innerHTML = `<option value="" selected disabled>${region ? "Select a district" : "Select a state first"}</option>` +
+          const prompt = region ? textFor("selectDistrict") : textFor("selectStateFirst");
+          cropDistrict.innerHTML = `<option value="" selected disabled>${esc(prompt)}</option>` +
             districts.map((district) => `<option value="${esc(district)}">${esc(district)}</option>`).join("");
           cropDistrict.disabled = districts.length === 0;
+          updateRegionLanguageGuide();
         };
         cropState.addEventListener("change", updateDistrictOptions);
         updateDistrictOptions();
-        document.getElementById("crop-season").innerHTML = meta.seasons.map((season) => `<option value="${esc(season)}">${esc(season)}</option>`).join("");
+        const seasonLabels = {
+          "All Seasons": "All seasons",
+          Kharif: "Monsoon (Kharif)",
+          Rabi: "Winter (Rabi)",
+          Zaid: "Summer (Zaid)"
+        };
+        document.getElementById("crop-season").innerHTML = meta.seasons.map((season) =>
+          `<option value="${esc(season)}">${esc(seasonLabels[season] || season)}</option>`
+        ).join("");
         document.getElementById("growth-stage").innerHTML = meta.growth_stages.map((stage) => `<option value="${esc(stage)}">${esc(stage)}</option>`).join("");
       } catch (error) {
         document.querySelector(".status").innerHTML = `<span class="dot" style="background:#c45142"></span> API unavailable`;
