@@ -691,17 +691,15 @@ def page_soil_analysis() -> None:
 def page_disease_detection() -> None:
     render_section_header(
         "AI Crop Disease Detection",
-        "Upload a crop leaf photograph for TensorFlow/Keras CNN analysis or test in transparent Demo Mode.",
+        "Upload a crop leaf photograph to view it and, when trained weights are available, get a PlantVillage model match.",
     )
     status = check_keras_model_status()
     if status["ready_for_inference"]:
         st.success(f"TensorFlow/Keras PlantVillage model active (TF v{status['tf_version']}).")
     else:
         st.warning(
-            "**Demo Mode Active:** No trained PlantVillage `.keras` model weights were found at "
-            "`models/disease_detection_model.keras` (and/or TensorFlow native DLL loading is restricted on this host). "
-            "ROOTX will perform a transparent visual color-ratio heuristic ONLY for workflow demonstration — "
-            "it does **not** pretend an untrained model can medically diagnose plant diseases."
+            "**Classifier unavailable:** No prediction or score will be shown until trained PlantVillage "
+            "weights and a working TensorFlow runtime are available. Uploads can still be previewed."
         )
 
     col_up, col_demo = st.columns([1.3, 1.0])
@@ -727,55 +725,41 @@ def page_disease_detection() -> None:
             image_label = p.name
 
     if selected_image is not None:
-        res = analyze_leaf_image(selected_image)
-        if st.session_state.get("last_saved_leaf") != f"{image_label}:{res['predicted_condition']}":
-            save_disease_detection(
-                image_name=image_label,
-                predicted_condition=res["predicted_condition"],
-                confidence=res["confidence_pct"],
-                analysis_mode=res["analysis_mode"],
-                guidance="; ".join(res["guidance"]["treatment"]),
-            )
-            st.session_state["last_saved_leaf"] = f"{image_label}:{res['predicted_condition']}"
-
         img_col, res_col = st.columns([0.9, 1.3], gap="large")
         with img_col:
             st.image(selected_image, caption=f"Analyzed Image: {image_label}", width="stretch")
-            if res["visual_metrics"]:
-                vm = res["visual_metrics"]
-                vm_df = pd.DataFrame(
-                    {
-                        "Visual Signature": ["Healthy Chlorophyll Green", "Yellowing / Chlorosis", "Brown / Necrotic Lesions"],
-                        "Area (%)": [vm["healthy_green_pct"], vm["yellow_chlorosis_pct"], vm["brown_lesion_pct"]],
-                    }
-                )
-                fig = px.bar(
-                    vm_df,
-                    x="Visual Signature",
-                    y="Area (%)",
-                    color="Visual Signature",
-                    color_discrete_sequence=["#16a34a", "#eab308", "#9a3412"],
-                    title="Leaf Surface Color Heuristic Breakdown (Demo)",
-                )
-                fig.update_layout(height=280, showlegend=False, margin=dict(l=15, r=15, t=40, b=20))
-                st.plotly_chart(fig, width="stretch")
 
         with res_col:
-            st.markdown(f"### Diagnosis Result: `{res['predicted_condition']}`")
-            m1, m2 = st.columns(2)
-            m1.metric("Confidence / Heuristic Score", f"{res['confidence_pct']:.1f}%")
-            m2.metric("Analysis Engine", "Trained Keras CNN" if not res["is_demo_mode"] else "Demo Heuristic")
-            st.caption(res["notice"])
+            if not status["ready_for_inference"]:
+                appearance = analyze_leaf_image(selected_image)
+                st.info(appearance["notice"])
+                st.markdown(f"**Image appearance (color-only):** {appearance['appearance_description']}")
+            else:
+                res = analyze_leaf_image(selected_image)
+                if st.session_state.get("last_saved_leaf") != f"{image_label}:{res['predicted_condition']}":
+                    save_disease_detection(
+                        image_name=image_label,
+                        predicted_condition=res["predicted_condition"],
+                        confidence=res["confidence_pct"],
+                        analysis_mode=res["analysis_mode"],
+                        guidance="; ".join(res["guidance"]["treatment"]),
+                    )
+                    st.session_state["last_saved_leaf"] = f"{image_label}:{res['predicted_condition']}"
 
-            g = res["guidance"]
-            st.markdown(f"**Severity Tier:** {g['severity']}")
-            st.markdown(f"**Typical Symptoms:** {g['symptoms']}")
-            st.markdown("**Prevention Steps:**")
-            for item in g["prevention"]:
-                st.markdown(f"- {item}")
-            st.markdown("**Treatment & Management Guidance:**")
-            for item in g["treatment"]:
-                st.markdown(f"- {item}")
+                st.markdown(f"### PlantVillage model match: `{res['predicted_condition']}`")
+                m1, m2 = st.columns(2)
+                m1.metric("Model score (not certainty)", f"{res['confidence_pct']:.1f}%")
+                m2.metric("Analysis engine", "Trained Keras CNN")
+                st.caption(res["notice"])
+
+                g = res["guidance"]
+                st.markdown(f"**Typical symptoms:** {g['symptoms']}")
+                st.markdown("**Prevention steps:**")
+                for item in g["prevention"]:
+                    st.markdown(f"- {item}")
+                st.markdown("**Management guidance:**")
+                for item in g["treatment"]:
+                    st.markdown(f"- {item}")
     else:
         st.info("Upload a leaf photo or click one of the Quick Test Sample buttons to run analysis.")
 

@@ -76,6 +76,9 @@
     .result small { color: var(--muted); }
     .result ul { padding-left: 20px; color: #53665b; line-height: 1.65; }
     .result pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #40564a; font-size: 12px; line-height: 1.6; }
+    .disease-preview { display: block; width: 100%; max-height: 460px; object-fit: contain; border-radius: 10px; background: #f1f5f0; }
+    .result figure { margin: 0; }
+    .result figcaption { color: var(--muted); font-size: 12px; margin-top: 8px; overflow-wrap: anywhere; }
     .upload { border: 1px dashed #b9cbb9; padding: 22px; text-align: center; border-radius: 12px; background: #fbfdf9; }
     .disclaimer { font-size: 12px; line-height: 1.6; margin-top: 20px; }
     footer { color: var(--muted); font-size: 11px; margin-top: 42px; }
@@ -213,10 +216,10 @@
 
       <section id="view-disease" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo for an educational visual screen.</p></div>
+          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo to view it beside a trained PlantVillage model match.</p></div>
           <form id="disease-form"><div class="upload"><label>Choose a leaf image<input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit">Analyze image</button></div></form>
           <div class="result" id="disease-result" aria-live="polite"></div>
-          <p class="disclaimer">A trained PlantVillage model is not included in this hosted build. The current detector uses the clearly labelled visual demo heuristic and is not a plant pathology diagnosis.</p>
+          <p class="disclaimer">No disease result or score is generated unless trained model weights and a compatible runtime are available. Model matches are limited to PlantVillage categories and are not confirmed diagnoses.</p>
         </div>
       </section>
       <footer>ROOTX SmartFarm AI · Advice and estimates are informational. Confirm soil, disease and financial decisions with qualified local experts.</footer>
@@ -282,6 +285,31 @@
     }
 
     let currentReportUrl = null;
+    let currentDiseaseImage = null;
+    let currentDiseasePreviewUrl = null;
+
+    function diseasePhotoCard(file) {
+      if (currentDiseaseImage !== file) {
+        if (currentDiseasePreviewUrl) URL.revokeObjectURL(currentDiseasePreviewUrl);
+        currentDiseaseImage = file;
+        currentDiseasePreviewUrl = URL.createObjectURL(file);
+      }
+      return card("Uploaded leaf photo", `<figure><img class="disease-preview" src="${currentDiseasePreviewUrl}" alt="Uploaded leaf photo"><figcaption>${esc(file.name)}</figcaption></figure>`);
+    }
+
+    document.querySelector('#disease-form input[name="image"]').addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      const result = document.getElementById("disease-result");
+      if (!file) {
+        if (currentDiseasePreviewUrl) URL.revokeObjectURL(currentDiseasePreviewUrl);
+        currentDiseaseImage = null;
+        currentDiseasePreviewUrl = null;
+        result.innerHTML = "";
+        return;
+      }
+      result.innerHTML = diseasePhotoCard(file);
+    });
+
     bindForm("crop-form", "crop-result", async (form) => {
       const payload = Object.fromEntries(form.entries());
       ["n", "p", "k", "ph", "temperature", "humidity", "rainfall"].forEach((key) => payload[key] = Number(payload[key]));
@@ -329,8 +357,24 @@
     });
 
     bindForm("disease-form", "disease-result", async (form) => {
-      const data = await request("/api/disease", { method: "POST", body: form });
-      return card(data.predicted_condition, `<p><strong>${format(data.confidence_pct)}%</strong> · ${esc(data.analysis_mode)}</p><p>${esc(data.notice)}</p>${bulletList(data.guidance.prevention)}${bulletList(data.guidance.treatment)}`);
+      const file = form.get("image");
+      if (!(file instanceof File) || !file.size) throw new Error("Choose a leaf image first.");
+      const photo = diseasePhotoCard(file);
+      try {
+        const data = await request("/api/disease", { method: "POST", body: form });
+        if (!data.classification_available) {
+          return photo + card(
+            "Image appearance (color-only)",
+            `<p>${esc(data.appearance_description)}</p><p class="alert info">${esc(data.notice)}</p>`
+          );
+        }
+        return photo + card(
+          "PlantVillage model match",
+          `<p><strong>${esc(data.predicted_condition)}</strong></p><p>Model score (not certainty): ${format(data.confidence_pct)}% · ${esc(data.analysis_mode)}</p><p>${esc(data.guidance.symptoms)}</p><p>${esc(data.notice)}</p>${bulletList(data.guidance.prevention)}${bulletList(data.guidance.treatment)}`
+        );
+      } catch (error) {
+        return `${photo}<div class="alert error">Disease analysis unavailable: ${esc(error.message)}</div>`;
+      }
     });
 
     document.getElementById("load-baseline").addEventListener("click", async () => {

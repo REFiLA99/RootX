@@ -16,7 +16,7 @@ ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit
    - Diagnoses `N`, `P`, `K`, and `pH` levels, calculates a Soil Health Index, visualizes macronutrients vs reference ranges, and gives targeted soil remediation suggestions (distinct from lab tests).
 3. **AI Crop Disease Detection (`modules/disease_detection.py` + `training/train_disease_model.py`)**
    - Runs **TensorFlow/Keras MobileNetV2** inference when trained PlantVillage weights (`models/disease_detection_model.keras` and `models/disease_classes.json`) are present.
-   - Automatically activates a **clearly labelled Demo Mode** (visual leaf color-ratio heuristic) when trained weights are absent or TensorFlow native DLLs are restricted, never claiming an untrained model can medically diagnose diseases.
+   - Shows an uploaded photo and neutral pixel-color summary when trained weights or TensorFlow are unavailable; it returns no disease prediction or score and never substitutes color heuristics for model output.
 4. **Weather Integration (`modules/weather.py`)**
    - Reads `OPENWEATHER_API_KEY` from `.env` for OpenWeatherMap current + 5-day forecasts, with automatic live fallback to Open-Meteo (no key required) and agricultural weather alerts.
 5. **Smart Irrigation (`modules/irrigation.py`)**
