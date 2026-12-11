@@ -36,7 +36,7 @@ jobs:
           python training/train_disease_model.py
           --dataset-source plantvillage
           --epochs 8
-          --batch-size 32
+          --batch-size 16
 
       - name: Commit trained model for deployment
         run: |

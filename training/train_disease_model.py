@@ -47,7 +47,7 @@ def _load_plantvillage_dataset(
     class_names = list(info.features["label"].names)
     validation_count = max(1, int(total_examples * 0.2))
     shuffled = raw_ds.shuffle(
-        min(total_examples, 10000),
+        min(total_examples, 4096),
         seed=42,
         reshuffle_each_iteration=False,
     )
@@ -63,7 +63,7 @@ def _load_plantvillage_dataset(
 
     train_ds = (
         training_raw
-        .shuffle(8192, seed=43, reshuffle_each_iteration=True)
+        .shuffle(2048, seed=43, reshuffle_each_iteration=True)
         .map(preprocess, num_parallel_calls=autotune)
         .batch(batch_size)
     )
