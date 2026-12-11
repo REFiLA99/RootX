@@ -151,7 +151,7 @@
               <label>Humidity (%)<input name="humidity" type="number" value="70" min="0" max="100" step="any" required></label>
               <label>Rainfall (mm)<input name="rainfall" type="number" value="100" min="0" step="any" required></label>
               <label>State/region<select name="state" id="crop-state"></select></label>
-              <label>District<input name="district" value="Manual Entry"></label>
+              <label>District<select name="district" id="crop-district"></select></label>
               <label>Season<select name="season" id="crop-season"></select></label>
             </div>
             <div class="actions"><button class="btn" type="submit">Recommend crops</button></div>
@@ -400,7 +400,15 @@
         fillCropSelect(document.querySelectorAll(".crop-select")[0], meta.crops);
         fillCropSelect(document.querySelectorAll(".crop-select")[1], meta.crops);
         document.querySelectorAll(".crop-select").forEach((select) => select.value = "rice");
-        document.getElementById("crop-state").innerHTML = Object.keys(meta.regions).map((region) => `<option value="${esc(region)}">${esc(region)}</option>`).join("");
+        const cropState = document.getElementById("crop-state");
+        const cropDistrict = document.getElementById("crop-district");
+        cropState.innerHTML = Object.keys(meta.regions).map((region) => `<option value="${esc(region)}">${esc(region)}</option>`).join("");
+        const updateDistrictOptions = () => {
+          const districts = meta.regions[cropState.value].districts;
+          cropDistrict.innerHTML = districts.map((district) => `<option value="${esc(district)}">${esc(district)}</option>`).join("");
+        };
+        cropState.addEventListener("change", updateDistrictOptions);
+        updateDistrictOptions();
         document.getElementById("crop-season").innerHTML = meta.seasons.map((season) => `<option value="${esc(season)}">${esc(season)}</option>`).join("");
         document.getElementById("growth-stage").innerHTML = meta.growth_stages.map((stage) => `<option value="${esc(stage)}">${esc(stage)}</option>`).join("");
       } catch (error) {
