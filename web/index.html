@@ -133,7 +133,7 @@
           <article class="feature"><span>☁️</span><h3>Weather outlook</h3><p>Live conditions, five-day outlook and farming alerts.</p></article>
           <article class="feature"><span>💧</span><h3>Irrigation planner</h3><p>Estimate water needs using crop, soil moisture and weather.</p></article>
           <article class="feature"><span>📊</span><h3>Profit planner</h3><p>Estimate expenses, revenue, margin and break-even price.</p></article>
-          <article class="feature"><span>🍃</span><h3>Leaf check</h3><p>Educational image screening with transparent demo-mode notices.</p></article>
+          <article class="feature"><span>🍃</span><h3>Leaf check</h3><p>Compare a leaf photo with 38 PlantVillage categories; model matches are not diagnoses.</p></article>
         </div>
         <p class="disclaimer">Hosted mode note: farmer history is not stored on the server. Vercel functions use temporary local storage; use the local Streamlit app for its SQLite history.</p>
       </section>
@@ -216,10 +216,10 @@
 
       <section id="view-disease" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo to see it with a color-only summary. A PlantVillage model match appears only when trained weights are available.</p></div>
+          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo, then click <strong>Analyze image</strong>. Your PlantVillage model match will appear below.</p></div>
           <form id="disease-form"><div class="upload"><label>Choose a leaf image<input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit">Analyze image</button></div></form>
           <div class="result" id="disease-result" aria-live="polite"></div>
-          <p class="disclaimer">No disease result or score is generated unless trained model weights and a compatible runtime are available. Model matches are limited to PlantVillage categories and are not confirmed diagnoses.</p>
+          <p class="disclaimer">Results appear after you analyze an image. Matches are limited to PlantVillage categories; scores are uncalibrated and are not confirmed diagnoses.</p>
         </div>
       </section>
       <footer>ROOTX SmartFarm AI · Advice and estimates are informational. Confirm soil, disease and financial decisions with qualified local experts.</footer>
