@@ -1,0 +1,12 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.streamlit/secrets.toml
+.streamlit/cache/
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+data/plantvillage/
+models/disease_detection_model.keras

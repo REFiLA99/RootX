@@ -1,0 +1,14 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ROOTX: Run Streamlit",
+      "type": "shell",
+      "command": "C:\\Users\\satwi\\tools\\python\\python.exe",
+      "args": ["-m", "streamlit", "run", "app.py"],
+      "group": "build",
+      "isBackground": true,
+      "problemMatcher": []
+    }
+  ]
+}
