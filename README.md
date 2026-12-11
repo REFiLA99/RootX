@@ -38,7 +38,6 @@ ROOTX/
 ├── streamlit_app.py       # Original local Streamlit interface
 ├── requirements.txt
 ├── requirements-local.txt
-├── vercel_app.py
 ├── vercel.json
 ├── README.md
 ├── .env.example
@@ -131,9 +130,9 @@ This writes `models/disease_detection_model.keras` and `models/disease_classes.j
 
 ## Deploying the Vercel Web App
 
-The project includes a separate FastAPI web entry point for Vercel. It reuses the
-crop, soil, weather, irrigation, profit, explainability, and leaf-analysis
-modules while leaving the Streamlit app available for local use.
+The root `app.py` is a FastAPI application for Vercel. It reuses the crop, soil,
+weather, irrigation, profit, explainability, and leaf-analysis modules while
+the original Streamlit interface remains available locally as `streamlit_app.py`.
 
 1. Import the `REFiLA99/RootX` repository into Vercel and deploy from the
    repository root. The root `app.py` exports the FastAPI application as
