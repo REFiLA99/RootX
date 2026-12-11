@@ -216,7 +216,7 @@
 
       <section id="view-disease" class="view">
         <div class="panel">
-          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo to view it beside a trained PlantVillage model match.</p></div>
+          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo to see it with a color-only summary. A PlantVillage model match appears only when trained weights are available.</p></div>
           <form id="disease-form"><div class="upload"><label>Choose a leaf image<input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit">Analyze image</button></div></form>
           <div class="result" id="disease-result" aria-live="polite"></div>
           <p class="disclaimer">No disease result or score is generated unless trained model weights and a compatible runtime are available. Model matches are limited to PlantVillage categories and are not confirmed diagnoses.</p>
