@@ -2,7 +2,7 @@
 
 > **“From Roots to Revolution – Smart Decisions. Sustainable Farming. Better Future.”**
 
-ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit, Python, Scikit-learn, Pandas, NumPy, Plotly, Matplotlib, Joblib, SQLite, and TensorFlow/Keras**.
+ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit, Python, Scikit-learn, Pandas, NumPy, Plotly, Matplotlib, Joblib, SQLite, TensorFlow, and ONNX Runtime**.
 
 ---
 
@@ -15,8 +15,8 @@ ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit
 2. **Soil Analysis (`modules/soil_analysis.py`)**
    - Diagnoses `N`, `P`, `K`, and `pH` levels, calculates a Soil Health Index, visualizes macronutrients vs reference ranges, and gives targeted soil remediation suggestions (distinct from lab tests).
 3. **AI Crop Disease Detection (`modules/disease_detection.py` + `training/train_disease_model.py`)**
-   - Runs **TensorFlow/Keras MobileNetV2** inference when trained PlantVillage weights (`models/disease_detection_model.keras` and `models/disease_classes.json`) are present.
-   - Shows an uploaded photo and neutral pixel-color summary when trained weights or TensorFlow are unavailable; it returns no disease prediction or score and never substitutes color heuristics for model output.
+   - Trains a TensorFlow MobileNetV2 classifier on PlantVillage and runs the exported ONNX model with ONNX Runtime.
+   - Shows an uploaded photo and neutral pixel-color summary when trained weights or ONNX Runtime are unavailable; it returns no disease prediction or score and never substitutes color heuristics for model output.
 4. **Weather Integration (`modules/weather.py`)**
    - Reads `OPENWEATHER_API_KEY` from `.env` for OpenWeatherMap current + 5-day forecasts, with automatic live fallback to Open-Meteo (no key required) and agricultural weather alerts.
 5. **Smart Irrigation (`modules/irrigation.py`)**
@@ -97,17 +97,16 @@ python training/train_crop_model.py
 python training/evaluate_models.py
 ```
 
-### Optional: Training the PlantVillage Disease Detection Model
+### Training the PlantVillage Disease Detection Model
 
-1. Download the public **PlantVillage** dataset (e.g., from Kaggle `emmarex/plantdisease` or TensorFlow Datasets `plant_village`).
-2. Place class folders inside `data/plantvillage/train/<class_name>/` (and optionally `data/plantvillage/val/<class_name>/`).
-3. Run:
+The GitHub Actions workflow trains on the public TensorFlow Datasets [`plant_village`](https://www.tensorflow.org/datasets/catalog/plant_village) dataset when disease-training files change. It exports `models/disease_detection_model.onnx` and its class mapping, commits those artifacts, and Vercel can then deploy the classifier. You can also run training on Linux with Python 3.11:
 
 ```bash
-python training/train_disease_model.py --epochs 10
+python -m pip install -r requirements-training.txt
+python training/train_disease_model.py --dataset-source plantvillage --epochs 10
 ```
 
-This writes `models/disease_detection_model.keras` and `models/disease_classes.json`.
+The dataset contains 54,303 images across 38 PlantVillage categories and downloads automatically through TensorFlow Datasets. TensorFlow is used for training; production inference uses ONNX Runtime. The model only covers PlantVillage categories and is not a confirmed field diagnosis.
 
 ---
 

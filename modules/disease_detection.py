@@ -2,10 +2,10 @@
 ROOTX – SmartFarm AI
 Module 3: AI Crop Disease Detection
 
-Supports real TensorFlow/Keras inference when a trained PlantVillage model
-(`models/disease_detection_model.keras` + `models/disease_classes.json`) is present.
-When trained weights or a compatible TensorFlow runtime are unavailable, analysis
-is disabled rather than returning an untrained color heuristic as a diagnosis.
+Runs ONNX Runtime inference when a trained PlantVillage model
+(`models/disease_detection_model.onnx` + `models/disease_classes.json`) is present.
+When trained weights or ONNX Runtime are unavailable, analysis is disabled rather
+than returning an untrained color heuristic as a diagnosis.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from PIL import Image
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = BASE_DIR / "models"
-DISEASE_MODEL_PATH = MODELS_DIR / "disease_detection_model.keras"
+DISEASE_MODEL_PATH = MODELS_DIR / "disease_detection_model.onnx"
 DISEASE_CLASSES_PATH = MODELS_DIR / "disease_classes.json"
 
 # Knowledge base for prevention & treatment guidance across common PlantVillage classes
@@ -88,60 +88,81 @@ def _match_guidance(label: str) -> dict[str, Any]:
     return DISEASE_GUIDANCE["leaf_spot"]
 
 
-_TF_STATUS_CACHE: dict[str, Any] | None = None
+_MODEL_STATUS_CACHE: dict[str, Any] | None = None
 
 
-def check_keras_model_status() -> dict[str, Any]:
-    """Check whether trained Keras model weights and TensorFlow runtime are available."""
-    global _TF_STATUS_CACHE
+def check_disease_model_status() -> dict[str, Any]:
+    """Load the trained ONNX classifier once and report whether inference is ready."""
+    global _MODEL_STATUS_CACHE
     weights_exist = DISEASE_MODEL_PATH.exists() and DISEASE_CLASSES_PATH.exists()
     if not weights_exist:
         return {
-            "tf_available": False,
-            "tf_version": None,
-            "tf_error": "Skipped TensorFlow load because trained model weights are not yet present.",
+            "runtime_version": None,
+            "model_error": "Trained PlantVillage ONNX model or class metadata is not installed.",
             "weights_exist": False,
             "ready_for_inference": False,
             "model_path": str(DISEASE_MODEL_PATH),
         }
 
-    if _TF_STATUS_CACHE is not None:
-        return _TF_STATUS_CACHE
+    if _MODEL_STATUS_CACHE is not None:
+        return _MODEL_STATUS_CACHE
 
-    tf_available = False
-    tf_version = None
-    tf_error = None
     try:
-        import tensorflow as tf
+        import onnxruntime as ort
 
-        tf_available = True
-        tf_version = tf.__version__
+        with open(DISEASE_CLASSES_PATH, "r", encoding="utf-8") as f:
+            meta = json.load(f)
+        class_names: list[str] = meta["class_names"]
+        img_size = tuple(meta.get("img_size", [224, 224]))
+        if len(class_names) < 2:
+            raise ValueError("The classifier metadata must contain at least two classes.")
+
+        session = ort.InferenceSession(
+            str(DISEASE_MODEL_PATH),
+            providers=["CPUExecutionProvider"],
+        )
+        inputs = session.get_inputs()
+        outputs = session.get_outputs()
+        if len(inputs) != 1 or len(outputs) != 1:
+            raise ValueError("The ONNX classifier must have one input and one output.")
+        output_class_count = outputs[0].shape[-1]
+        if isinstance(output_class_count, int) and output_class_count != len(class_names):
+            raise ValueError("The ONNX output size does not match the class metadata.")
+
+        _MODEL_STATUS_CACHE = {
+            "runtime_version": ort.__version__,
+            "model_error": None,
+            "weights_exist": True,
+            "ready_for_inference": True,
+            "model_path": str(DISEASE_MODEL_PATH),
+            "session": session,
+            "input_name": inputs[0].name,
+            "class_names": class_names,
+            "img_size": img_size,
+        }
     except Exception as exc:
-        tf_error = str(exc)
-
-    _TF_STATUS_CACHE = {
-        "tf_available": tf_available,
-        "tf_version": tf_version,
-        "tf_error": tf_error,
-        "weights_exist": True,
-        "ready_for_inference": tf_available,
-        "model_path": str(DISEASE_MODEL_PATH),
-    }
-    return _TF_STATUS_CACHE
+        _MODEL_STATUS_CACHE = {
+            "runtime_version": None,
+            "model_error": str(exc),
+            "weights_exist": True,
+            "ready_for_inference": False,
+            "model_path": str(DISEASE_MODEL_PATH),
+        }
+    return _MODEL_STATUS_CACHE
 
 
 def analyze_leaf_image(image: Image.Image) -> dict[str, Any]:
     """
     Analyze an uploaded leaf image, returning only a neutral color summary if
-    the trained classifier or TensorFlow runtime is unavailable.
+    the trained classifier or ONNX Runtime is unavailable.
     """
     rgb_img = image.convert("RGB")
-    status = check_keras_model_status()
+    status = check_disease_model_status()
 
     if not status["ready_for_inference"]:
         return _describe_image_appearance(rgb_img, status)
 
-    return _run_keras_inference(rgb_img, status)
+    return _run_onnx_inference(rgb_img, status)
 
 
 def _describe_image_appearance(rgb_img: Image.Image, status: dict[str, Any]) -> dict[str, Any]:
@@ -177,13 +198,13 @@ def _describe_image_appearance(rgb_img: Image.Image, status: dict[str, Any]) -> 
 
     if not status["weights_exist"]:
         notice = (
-            "Disease classification is unavailable because trained PlantVillage weights are "
-            "not installed. This color summary does not identify a plant or diagnose disease."
+            "Disease classification is unavailable because the trained PlantVillage model "
+            "is not installed. This color summary does not identify a plant or diagnose disease."
         )
     else:
         notice = (
-            "Disease classification is unavailable because TensorFlow could not be loaded "
-            f"({status['tf_error']}). This color summary does not diagnose disease."
+            "Disease classification is unavailable because ONNX Runtime could not load "
+            f"the trained model ({status['model_error']}). This color summary does not diagnose disease."
         )
 
     return {
@@ -202,20 +223,17 @@ def _describe_image_appearance(rgb_img: Image.Image, status: dict[str, Any]) -> 
     }
 
 
-def _run_keras_inference(rgb_img: Image.Image, status: dict[str, Any]) -> dict[str, Any]:
-    import tensorflow as tf
-
-    with open(DISEASE_CLASSES_PATH, "r", encoding="utf-8") as f:
-        meta = json.load(f)
-    class_names: list[str] = meta["class_names"]
-    img_size = tuple(meta.get("img_size", [224, 224]))
-
-    model = tf.keras.models.load_model(DISEASE_MODEL_PATH)
+def _run_onnx_inference(rgb_img: Image.Image, status: dict[str, Any]) -> dict[str, Any]:
+    class_names: list[str] = status["class_names"]
+    img_size: tuple[int, int] = status["img_size"]
     resized = rgb_img.resize(img_size)
     arr = np.asarray(resized, dtype=np.float32)
     batch = np.expand_dims(arr, axis=0)
 
-    preds = model.predict(batch, verbose=0)[0]
+    outputs = status["session"].run(None, {status["input_name"]: batch})
+    preds = outputs[0][0]
+    if len(preds) != len(class_names):
+        raise RuntimeError("The ONNX model output no longer matches its class metadata.")
     top_indices = preds.argsort()[::-1][:3]
     top_candidates = [
         {
@@ -230,7 +248,7 @@ def _run_keras_inference(rgb_img: Image.Image, status: dict[str, Any]) -> dict[s
     return {
         "classification_available": True,
         "is_demo_mode": False,
-        "analysis_mode": f"TensorFlow/Keras Model (v{status['tf_version']})",
+        "analysis_mode": f"ONNX Runtime MobileNetV2 (v{status['runtime_version']})",
         "predicted_condition": primary["label"],
         "confidence_pct": primary["confidence_pct"],
         "top_candidates": top_candidates,

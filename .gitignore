@@ -9,4 +9,4 @@ database/*.db
 database/*.sqlite
 database/*.sqlite3
 data/plantvillage/
-models/disease_detection_model.keras
+models/*.keras

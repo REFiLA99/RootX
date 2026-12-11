@@ -53,7 +53,7 @@ from modules.crop_recommendation import (
     load_crop_artifacts,
     recommend_crops,
 )
-from modules.disease_detection import analyze_leaf_image, check_keras_model_status
+from modules.disease_detection import analyze_leaf_image, check_disease_model_status
 from modules.explainable_ai import explain_recommendation
 from modules.irrigation import recommend_irrigation
 from modules.profit_estimation import estimate_profit, get_crop_baseline
@@ -200,7 +200,7 @@ def render_footer() -> None:
         <div class="rx-footer">
             <strong>ROOTX – SmartFarm AI</strong> &nbsp;|&nbsp;
             <em>“From Roots to Revolution – Smart Decisions. Sustainable Farming. Better Future.”</em><br/>
-            Built with Streamlit, Scikit-learn, Pandas, Plotly, SQLite &amp; TensorFlow/Keras architecture.
+            Built with Streamlit, Scikit-learn, Pandas, Plotly, SQLite, TensorFlow training &amp; ONNX Runtime inference.
             Recommendations support agronomic decision-making alongside local Soil Health Card &amp; KVK guidance.
         </div>
         """,
@@ -253,7 +253,7 @@ def page_home() -> None:
     features = [
         ("🌾 AI Crop Recommendation", "Top-3 crop predictions with real model probabilities, regional Indian presets, and downloadable reports.", "nav_crop"),
         ("🧪 Soil Analysis", "Evaluate N, P, K and pH levels, Soil Health Index, and targeted nutrient remediation guidance.", "nav_soil"),
-        ("🍃 Crop Disease Detection", "Upload leaf images for TensorFlow/Keras CNN analysis (with transparent Demo Mode when weights are absent).", "nav_disease"),
+        ("🍃 Crop Disease Detection", "Upload leaf images for PlantVillage MobileNetV2 analysis when trained model weights are installed.", "nav_disease"),
         ("🌦️ Weather Intelligence", "Live city/district weather, 5-day forecast charts, and cultivation-focused weather alerts.", "nav_weather"),
         ("💧 Smart Irrigation", "Crop-specific moisture thresholds combined with weather forecasts and water-saving schedules.", "nav_irrigation"),
         ("💰 Profit & Yield Estimator", "Calculate cultivation cost breakdown, revenue, net profit/loss, margin, and break-even price.", "nav_profit"),
@@ -693,13 +693,13 @@ def page_disease_detection() -> None:
         "AI Crop Disease Detection",
         "Upload a crop leaf photograph to view it and, when trained weights are available, get a PlantVillage model match.",
     )
-    status = check_keras_model_status()
+    status = check_disease_model_status()
     if status["ready_for_inference"]:
-        st.success(f"TensorFlow/Keras PlantVillage model active (TF v{status['tf_version']}).")
+        st.success(f"PlantVillage ONNX model active (ONNX Runtime v{status['runtime_version']}).")
     else:
         st.warning(
             "**Classifier unavailable:** No prediction or score will be shown until trained PlantVillage "
-            "weights and a working TensorFlow runtime are available. Uploads can still be previewed."
+            "ONNX weights and a working ONNX Runtime are available. Uploads can still be previewed."
         )
 
     col_up, col_demo = st.columns([1.3, 1.0])
@@ -749,7 +749,7 @@ def page_disease_detection() -> None:
                 st.markdown(f"### PlantVillage model match: `{res['predicted_condition']}`")
                 m1, m2 = st.columns(2)
                 m1.metric("Model score (not certainty)", f"{res['confidence_pct']:.1f}%")
-                m2.metric("Analysis engine", "Trained Keras CNN")
+                m2.metric("Analysis engine", "MobileNetV2 · ONNX Runtime")
                 st.caption(res["notice"])
 
                 g = res["guidance"]

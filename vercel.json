@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app.py": {
-      "includeFiles": "{models/*.pkl,models/model_metrics.json,web/index.html}"
+      "includeFiles": "{models/*.pkl,models/model_metrics.json,models/disease_detection_model.onnx,models/disease_classes.json,web/index.html}"
     }
   }
 }
