@@ -90,7 +90,7 @@ def chart_soil_nutrients(nutrients: list[dict[str, Any]]) -> go.Figure:
     fig.update_layout(
         barmode="group",
         title="Soil Macronutrients vs Reference Optimal Band",
-        yaxis_title="Level (kg/ha ratio)",
+        yaxis_title="Level (kg/ha equivalent)",
         height=360,
         margin=dict(l=20, r=20, t=45, b=35),
         plot_bgcolor="rgba(0,0,0,0)",

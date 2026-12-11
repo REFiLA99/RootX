@@ -164,7 +164,7 @@
 
       <section id="view-crop" class="view">
         <div class="panel">
-          <div class="panel-head"><h2 data-i18n="navCrop">AI crop recommendation</h2><p>Enter soil and climate readings to see the model’s top three matches and explanation.</p></div>
+          <div class="panel-head"><h2 data-i18n="navCrop">AI crop recommendation</h2><p>Enter soil and climate readings to see the model’s top three matches and explanation. N, P and K use kg/ha-equivalent model values; pH is unitless.</p></div>
           <form id="crop-form">
             <div class="form-grid">
               <label><span data-i18n="nitrogen">Nitrogen (N)</span><input name="n" type="number" value="90" min="0" step="any" required></label>
@@ -187,7 +187,7 @@
 
       <section id="view-soil" class="view">
         <div class="panel">
-          <div class="panel-head"><h2 data-i18n="navSoil">Soil health analysis</h2><p>Use your soil-test values to review nutrients, pH and general improvement guidance.</p></div>
+          <div class="panel-head"><h2 data-i18n="navSoil">Soil health analysis</h2><p>Use your soil-test values to review nutrients, pH and general improvement guidance. N, P and K use kg/ha-equivalent model values; pH is unitless.</p></div>
           <form id="soil-form"><div class="form-grid">
             <label><span data-i18n="nitrogen">Nitrogen (N)</span><input name="n" type="number" value="80" min="0" max="300" step="any" required></label>
             <label><span data-i18n="phosphorus">Phosphorus (P)</span><input name="p" type="number" value="45" min="0" max="300" step="any" required></label>
@@ -384,29 +384,29 @@
         state: "ریاست/علاقہ", district: "ضلع", season: "موسم", guide: "اس علاقے کی زبانیں", official: "سرکاری", common: "عام طور پر بولی جانے والی", noRegion: "زبان کی معلومات کے لیے ریاست یا مرکز کے زیر انتظام علاقہ منتخب کریں۔" }
     };
     const FIELD_TEXT = {
-      en: ["Nitrogen (N)", "Phosphorus (P)", "Potassium (K)", "Soil pH", "Temperature (°C)", "Humidity (%)", "Rainfall (mm)"],
-      as: ["নাইট্ৰজেন (N)", "ফছফৰাছ (P)", "পটাছিয়াম (K)", "মাটিৰ pH", "তাপমাত্ৰা (°C)", "আৰ্দ্ৰতা (%)", "বৰষুণ (mm)"],
-      bn: ["নাইট্রোজেন (N)", "ফসফরাস (P)", "পটাশিয়াম (K)", "মাটির pH", "তাপমাত্রা (°C)", "আর্দ্রতা (%)", "বৃষ্টিপাত (mm)"],
-      brx: ["नाइट्र'जेन (N)", "फसफरस (P)", "पटासियम (K)", "माटिनि pH", "बायजोम (°C)", "आर्द्रता (%)", "बारिस (mm)"],
-      doi: ["नाइट्रोजन (N)", "फास्फोरस (P)", "पोटाशियम (K)", "मिट्टी दा pH", "तापमान (°C)", "नमी (%)", "बरखा (mm)"],
-      gu: ["નાઇટ્રોજન (N)", "ફોસ્ફરસ (P)", "પોટેશિયમ (K)", "જમીનનો pH", "તાપમાન (°C)", "ભેજ (%)", "વરસાદ (mm)"],
-      hi: ["नाइट्रोजन (N)", "फॉस्फोरस (P)", "पोटैशियम (K)", "मिट्टी का pH", "तापमान (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
-      kn: ["ಸಾರಜನಕ (N)", "ರಂಜಕ (P)", "ಪೊಟ್ಯಾಸಿಯಮ್ (K)", "ಮಣ್ಣಿನ pH", "ತಾಪಮಾನ (°C)", "ಆರ್ದ್ರತೆ (%)", "ಮಳೆ (mm)"],
-      ks: ["نائٹروجن (N)", "فاسفورس (P)", "پوٹاشیم (K)", "مٹی ہُند pH", "درجہ حرارت (°C)", "نمی (%)", "بارش (mm)"],
-      kok: ["नायट्रोजन (N)", "फॉस्फरस (P)", "पोटॅशियम (K)", "मातीचो pH", "तापमान (°C)", "आर्द्रता (%)", "पावस (mm)"],
-      mai: ["नाइट्रोजन (N)", "फॉस्फोरस (P)", "पोटैशियम (K)", "माटिक pH", "तापमान (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
-      ml: ["നൈട്രജൻ (N)", "ഫോസ്ഫറസ് (P)", "പൊട്ടാസ്യം (K)", "മണ്ണിന്റെ pH", "താപനില (°C)", "ഈർപ്പം (%)", "മഴ (mm)"],
-      mni: ["ꯅꯥꯏꯇ꯭ꯔꯣꯖꯦꯟ (N)", "ꯐꯣꯁꯐꯣꯔꯁ (P)", "ꯄꯣꯇꯥꯁꯤꯌꯝ (K)", "ꯃꯩꯈꯣꯜꯒꯤ pH", "ꯃꯤꯠꯇꯥꯝ (°C)", "ꯑꯥꯔꯗ꯭ꯔꯇꯥ (%)", "ꯅꯨꯡꯁꯤꯠ (mm)"],
-      mr: ["नायट्रोजन (N)", "फॉस्फरस (P)", "पोटॅशियम (K)", "मातीचा pH", "तापमान (°C)", "आर्द्रता (%)", "पाऊस (mm)"],
-      ne: ["नाइट्रोजन (N)", "फस्फोरस (P)", "पोटासियम (K)", "माटोको pH", "तापक्रम (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
-      or: ["ନାଇଟ୍ରୋଜେନ୍ (N)", "ଫସ୍‌ଫରସ୍ (P)", "ପୋଟାସିୟମ୍ (K)", "ମାଟିର pH", "ତାପମାତ୍ରା (°C)", "ଆର୍ଦ୍ରତା (%)", "ବର୍ଷା (mm)"],
-      pa: ["ਨਾਈਟ੍ਰੋਜਨ (N)", "ਫਾਸਫੋਰਸ (P)", "ਪੋਟਾਸ਼ੀਅਮ (K)", "ਮਿੱਟੀ ਦਾ pH", "ਤਾਪਮਾਨ (°C)", "ਨਮੀ (%)", "ਮੀਂਹ (mm)"],
-      sa: ["नाइट्रोजनम् (N)", "फॉस्फोरसः (P)", "पोटैशियमम् (K)", "मृदायाः pH", "तापमानम् (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
-      sat: ["ᱱᱟᱭᱴᱨᱚᱡᱮᱱ (N)", "ᱯᱷᱚᱥᱯᱷᱚᱨᱚᱥ (P)", "ᱯᱚᱴᱟᱥᱤᱭᱚᱢ (K)", "ᱦᱟᱥᱟ pH", "ᱛᱟᱯᱟᱢᱟᱱ (°C)", "ᱟᱨᱫᱨᱚᱛᱟ (%)", "ᱜᱟᱜᱮ (mm)"],
-      sd: ["نائٽروجن (N)", "فاسفورس (P)", "پوٽاشيم (K)", "مٽيءَ جو pH", "گرمي پد (°C)", "نمي (%)", "برسات (mm)"],
-      ta: ["நைட்ரஜன் (N)", "பாஸ்பரஸ் (P)", "பொட்டாசியம் (K)", "மண்ணின் pH", "வெப்பநிலை (°C)", "ஈரப்பதம் (%)", "மழைப்பொழிவு (mm)"],
-      te: ["నత్రజని (N)", "భాస్వరం (P)", "పొటాషియం (K)", "నేల pH", "ఉష్ణోగ్రత (°C)", "తేమ (%)", "వర్షపాతం (mm)"],
-      ur: ["نائٹروجن (N)", "فاسفورس (P)", "پوٹاشیم (K)", "مٹی کا pH", "درجہ حرارت (°C)", "نمی (%)", "بارش (mm)"]
+      en: ["Nitrogen (N, kg/ha equivalent)", "Phosphorus (P, kg/ha equivalent)", "Potassium (K, kg/ha equivalent)", "Soil pH (unitless)", "Temperature (°C)", "Humidity (%)", "Rainfall (mm)"],
+      as: ["নাইট্ৰজেন (N, kg/ha equivalent)", "ফছফৰাছ (P, kg/ha equivalent)", "পটাছিয়াম (K, kg/ha equivalent)", "মাটিৰ pH (unitless)", "তাপমাত্ৰা (°C)", "আৰ্দ্ৰতা (%)", "বৰষুণ (mm)"],
+      bn: ["নাইট্রোজেন (N, kg/ha equivalent)", "ফসফরাস (P, kg/ha equivalent)", "পটাশিয়াম (K, kg/ha equivalent)", "মাটির pH (unitless)", "তাপমাত্রা (°C)", "আর্দ্রতা (%)", "বৃষ্টিপাত (mm)"],
+      brx: ["नाइट्र'जेन (N, kg/ha equivalent)", "फसफरस (P, kg/ha equivalent)", "पटासियम (K, kg/ha equivalent)", "माटिनि pH (unitless)", "बायजोम (°C)", "आर्द्रता (%)", "बारिस (mm)"],
+      doi: ["नाइट्रोजन (N, kg/ha equivalent)", "फास्फोरस (P, kg/ha equivalent)", "पोटाशियम (K, kg/ha equivalent)", "मिट्टी दा pH (unitless)", "तापमान (°C)", "नमी (%)", "बरखा (mm)"],
+      gu: ["નાઇટ્રોજન (N, kg/ha equivalent)", "ફોસ્ફરસ (P, kg/ha equivalent)", "પોટેશિયમ (K, kg/ha equivalent)", "જમીનનો pH (unitless)", "તાપમાન (°C)", "ભેજ (%)", "વરસાદ (mm)"],
+      hi: ["नाइट्रोजन (N, kg/ha equivalent)", "फॉस्फोरस (P, kg/ha equivalent)", "पोटैशियम (K, kg/ha equivalent)", "मिट्टी का pH (unitless)", "तापमान (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      kn: ["ಸಾರಜನಕ (N, kg/ha equivalent)", "ರಂಜಕ (P, kg/ha equivalent)", "ಪೊಟ್ಯಾಸಿಯಮ್ (K, kg/ha equivalent)", "ಮಣ್ಣಿನ pH (unitless)", "ತಾಪಮಾನ (°C)", "ಆರ್ದ್ರತೆ (%)", "ಮಳೆ (mm)"],
+      ks: ["نائٹروجن (N, kg/ha equivalent)", "فاسفورس (P, kg/ha equivalent)", "پوٹاشیم (K, kg/ha equivalent)", "مٹی ہُند pH (unitless)", "درجہ حرارت (°C)", "نمی (%)", "بارش (mm)"],
+      kok: ["नायट्रोजन (N, kg/ha equivalent)", "फॉस्फरस (P, kg/ha equivalent)", "पोटॅशियम (K, kg/ha equivalent)", "मातीचो pH (unitless)", "तापमान (°C)", "आर्द्रता (%)", "पावस (mm)"],
+      mai: ["नाइट्रोजन (N, kg/ha equivalent)", "फॉस्फोरस (P, kg/ha equivalent)", "पोटैशियम (K, kg/ha equivalent)", "माटिक pH (unitless)", "तापमान (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      ml: ["നൈട്രജൻ (N, kg/ha equivalent)", "ഫോസ്ഫറസ് (P, kg/ha equivalent)", "പൊട്ടാസ്യം (K, kg/ha equivalent)", "മണ്ണിന്റെ pH (unitless)", "താപനില (°C)", "ഈർപ്പം (%)", "മഴ (mm)"],
+      mni: ["ꯅꯥꯏꯇ꯭ꯔꯣꯖꯦꯟ (N, kg/ha equivalent)", "ꯐꯣꯁꯐꯣꯔꯁ (P, kg/ha equivalent)", "ꯄꯣꯇꯥꯁꯤꯌꯝ (K, kg/ha equivalent)", "ꯃꯩꯈꯣꯜꯒꯤ pH (unitless)", "ꯃꯤꯠꯇꯥꯝ (°C)", "ꯑꯥꯔꯗ꯭ꯔꯇꯥ (%)", "ꯅꯨꯡꯁꯤꯠ (mm)"],
+      mr: ["नायट्रोजन (N, kg/ha equivalent)", "फॉस्फरस (P, kg/ha equivalent)", "पोटॅशियम (K, kg/ha equivalent)", "मातीचा pH (unitless)", "तापमान (°C)", "आर्द्रता (%)", "पाऊस (mm)"],
+      ne: ["नाइट्रोजन (N, kg/ha equivalent)", "फस्फोरस (P, kg/ha equivalent)", "पोटासियम (K, kg/ha equivalent)", "माटोको pH (unitless)", "तापक्रम (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      or: ["ନାଇଟ୍ରୋଜେନ୍ (N, kg/ha equivalent)", "ଫସ୍‌ଫରସ୍ (P, kg/ha equivalent)", "ପୋଟାସିୟମ୍ (K, kg/ha equivalent)", "ମାଟିର pH (unitless)", "ତାପମାତ୍ରା (°C)", "ଆର୍ଦ୍ରତା (%)", "ବର୍ଷା (mm)"],
+      pa: ["ਨਾਈਟ੍ਰੋਜਨ (N, kg/ha equivalent)", "ਫਾਸਫੋਰਸ (P, kg/ha equivalent)", "ਪੋਟਾਸ਼ੀਅਮ (K, kg/ha equivalent)", "ਮਿੱਟੀ ਦਾ pH (unitless)", "ਤਾਪਮਾਨ (°C)", "ਨਮੀ (%)", "ਮੀਂਹ (mm)"],
+      sa: ["नाइट्रोजनम् (N, kg/ha equivalent)", "फॉस्फोरसः (P, kg/ha equivalent)", "पोटैशियमम् (K, kg/ha equivalent)", "मृदायाः pH (unitless)", "तापमानम् (°C)", "आर्द्रता (%)", "वर्षा (mm)"],
+      sat: ["ᱱᱟᱭᱴᱨᱚᱡᱮᱱ (N, kg/ha equivalent)", "ᱯᱷᱚᱥᱯᱷᱚᱨᱚᱥ (P, kg/ha equivalent)", "ᱯᱚᱴᱟᱥᱤᱭᱚᱢ (K, kg/ha equivalent)", "ᱦᱟᱥᱟ pH (unitless)", "ᱛᱟᱯᱟᱢᱟᱱ (°C)", "ᱟᱨᱫᱨᱚᱛᱟ (%)", "ᱜᱟᱜᱮ (mm)"],
+      sd: ["نائٽروجن (N, kg/ha equivalent)", "فاسفورس (P, kg/ha equivalent)", "پوٽاشيم (K, kg/ha equivalent)", "مٽيءَ جو pH (unitless)", "گرمي پد (°C)", "نمي (%)", "برسات (mm)"],
+      ta: ["நைட்ரஜன் (N, kg/ha equivalent)", "பாஸ்பரஸ் (P, kg/ha equivalent)", "பொட்டாசியம் (K, kg/ha equivalent)", "மண்ணின் pH (unitless)", "வெப்பநிலை (°C)", "ஈரப்பதம் (%)", "மழைப்பொழிவு (mm)"],
+      te: ["నత్రజని (N, kg/ha equivalent)", "భాస్వరం (P, kg/ha equivalent)", "పొటాషియం (K, kg/ha equivalent)", "నేల pH (unitless)", "ఉష్ణోగ్రత (°C)", "తేమ (%)", "వర్షపాతం (mm)"],
+      ur: ["نائٹروجن (N, kg/ha equivalent)", "فاسفورس (P, kg/ha equivalent)", "پوٹاشیم (K, kg/ha equivalent)", "مٹی کا pH (unitless)", "درجہ حرارت (°C)", "نمی (%)", "بارش (mm)"]
     };
     const FIELD_KEYS = ["nitrogen", "phosphorus", "potassium", "soilPH", "temperature", "humidity", "rainfall"];
     Object.entries(FIELD_TEXT).forEach(([language, values]) => {
@@ -622,7 +622,7 @@
       const payload = Object.fromEntries(form.entries());
       ["n", "p", "k", "ph"].forEach((key) => payload[key] = Number(payload[key]));
       const data = await postJSON("/api/soil", payload);
-      const nutrients = data.nutrients.map((item) => `<div class="metric-row"><span><strong>${esc(item.name)}</strong><br><small>${esc(item.advice)}</small></span><span>${format(item.value)} · ${esc(item.status)}</span></div>`).join("");
+      const nutrients = data.nutrients.map((item) => `<div class="metric-row"><span><strong>${esc(item.name)}</strong><br><small>${esc(item.advice)}</small></span><span>${format(item.value)} kg/ha equivalent · ${esc(item.status)}</span></div>`).join("");
       return card(`Soil health index · ${format(data.soil_health_index)}/100`, `<p>${esc(data.summary)}</p>${nutrients}`) + card("pH guidance", `<p><strong>${esc(data.ph_analysis.status)}:</strong> ${esc(data.ph_analysis.suggestion)}</p><small>${esc(data.lab_disclaimer)}</small>`);
     });
 

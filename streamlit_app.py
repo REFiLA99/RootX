@@ -492,16 +492,16 @@ def page_crop_recommendation() -> None:
     with st.form("crop_recommendation_form"):
         c1, c2, c3, c4 = st.columns(4)
         with c1:
-            n_val = st.number_input("Nitrogen (N)", min_value=float(bounds["N"][0]), max_value=float(bounds["N"][1]), value=float(inp["N"]), step=1.0)
+            n_val = st.number_input("Nitrogen (N, kg/ha equivalent)", min_value=float(bounds["N"][0]), max_value=float(bounds["N"][1]), value=float(inp["N"]), step=1.0)
             temp_val = st.number_input("Temperature (°C)", min_value=float(bounds["temperature"][0]), max_value=float(bounds["temperature"][1]), value=float(inp["temperature"]), step=0.5)
         with c2:
-            p_val = st.number_input("Phosphorus (P)", min_value=float(bounds["P"][0]), max_value=float(bounds["P"][1]), value=float(inp["P"]), step=1.0)
+            p_val = st.number_input("Phosphorus (P, kg/ha equivalent)", min_value=float(bounds["P"][0]), max_value=float(bounds["P"][1]), value=float(inp["P"]), step=1.0)
             hum_val = st.number_input("Humidity (%)", min_value=float(bounds["humidity"][0]), max_value=float(bounds["humidity"][1]), value=float(inp["humidity"]), step=1.0)
         with c3:
-            k_val = st.number_input("Potassium (K)", min_value=float(bounds["K"][0]), max_value=float(bounds["K"][1]), value=float(inp["K"]), step=1.0)
+            k_val = st.number_input("Potassium (K, kg/ha equivalent)", min_value=float(bounds["K"][0]), max_value=float(bounds["K"][1]), value=float(inp["K"]), step=1.0)
             rain_val = st.number_input("Rainfall (mm)", min_value=float(bounds["rainfall"][0]), max_value=float(bounds["rainfall"][1]), value=float(inp["rainfall"]), step=5.0)
         with c4:
-            ph_val = st.number_input("Soil pH", min_value=float(bounds["ph"][0]), max_value=float(bounds["ph"][1]), value=float(inp["ph"]), step=0.1)
+            ph_val = st.number_input("Soil pH (unitless)", min_value=float(bounds["ph"][0]), max_value=float(bounds["ph"][1]), value=float(inp["ph"]), step=0.1)
             st.markdown("<div style='height:28px;'></div>", unsafe_allow_html=True)
             submitted = st.form_submit_button("🌱 Predict Best Crops", type="primary", width="stretch")
 
@@ -637,10 +637,10 @@ def page_soil_analysis() -> None:
     inp = st.session_state["crop_inputs"]
     with st.form("soil_analysis_form"):
         c1, c2, c3, c4 = st.columns(4)
-        n_val = c1.number_input("Nitrogen (N)", min_value=0.0, max_value=300.0, value=float(inp["N"]), step=1.0)
-        p_val = c2.number_input("Phosphorus (P)", min_value=0.0, max_value=300.0, value=float(inp["P"]), step=1.0)
-        k_val = c3.number_input("Potassium (K)", min_value=0.0, max_value=350.0, value=float(inp["K"]), step=1.0)
-        ph_val = c4.number_input("Soil pH", min_value=0.0, max_value=14.0, value=float(inp["ph"]), step=0.1)
+        n_val = c1.number_input("Nitrogen (N, kg/ha equivalent)", min_value=0.0, max_value=300.0, value=float(inp["N"]), step=1.0)
+        p_val = c2.number_input("Phosphorus (P, kg/ha equivalent)", min_value=0.0, max_value=300.0, value=float(inp["P"]), step=1.0)
+        k_val = c3.number_input("Potassium (K, kg/ha equivalent)", min_value=0.0, max_value=350.0, value=float(inp["K"]), step=1.0)
+        ph_val = c4.number_input("Soil pH (unitless)", min_value=0.0, max_value=14.0, value=float(inp["ph"]), step=0.1)
         run_soil = st.form_submit_button("🧪 Analyze Soil Profile", type="primary")
 
     if run_soil:
@@ -681,10 +681,10 @@ def page_soil_analysis() -> None:
     with det_col:
         st.markdown("#### Nutrient Status & Remediation")
         for nut in analysis["nutrients"]:
-            st.markdown(f"**{nut['name']} — {nut['value']:.1f}** (`{nut['status']}`, Optimal: {nut['ideal_low']:.0f}–{nut['ideal_high']:.0f})")
+            st.markdown(f"**{nut['name']} — {nut['value']:.1f} kg/ha equivalent** (`{nut['status']}`, Optimal: {nut['ideal_low']:.0f}–{nut['ideal_high']:.0f} kg/ha equivalent)")
             st.write(nut["advice"])
         ph_inf = analysis["ph_analysis"]
-        st.markdown(f"**Soil pH ({analysis['inputs']['ph']:.1f}) — {ph_inf['status']}**")
+        st.markdown(f"**Soil pH ({analysis['inputs']['ph']:.1f}, unitless) — {ph_inf['status']}**")
         st.write(f"{ph_inf['impact']} **Suggestion:** {ph_inf['suggestion']}")
 
 

@@ -12,12 +12,12 @@ from __future__ import annotations
 from typing import Any
 
 FEATURE_LABELS: dict[str, tuple[str, str]] = {
-    "N": ("Nitrogen (N)", "kg/ha ratio"),
-    "P": ("Phosphorus (P)", "kg/ha ratio"),
-    "K": ("Potassium (K)", "kg/ha ratio"),
+    "N": ("Nitrogen (N)", "kg/ha equivalent"),
+    "P": ("Phosphorus (P)", "kg/ha equivalent"),
+    "K": ("Potassium (K)", "kg/ha equivalent"),
     "temperature": ("Temperature", "°C"),
     "humidity": ("Humidity", "%"),
-    "ph": ("Soil pH", "pH"),
+    "ph": ("Soil pH", "unitless"),
     "rainfall": ("Rainfall", "mm"),
 }
 
