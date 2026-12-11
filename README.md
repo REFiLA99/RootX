@@ -120,7 +120,7 @@ The dataset contains 54,303 images across 38 PlantVillage categories and downloa
 
 1. **Open the Project Folder in VS Code**
    - File -> Open Folder -> select `RootX`.
-2. **Create / Activate a Python Environment (Python 3.10–3.12)**
+2. **Create / Activate a Python Environment (Python 3.11–3.12)**
    ```powershell
    python -m pip install -r requirements-local.txt
    ```
