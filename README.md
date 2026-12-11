@@ -106,7 +106,7 @@ python -m pip install -r requirements-training.txt
 python training/train_disease_model.py --dataset-source plantvillage --epochs 10
 ```
 
-The dataset contains 54,303 images across 38 PlantVillage categories and downloads automatically through TensorFlow Datasets. TensorFlow is used for training; production inference uses ONNX Runtime. The model only covers PlantVillage categories and is not a confirmed field diagnosis.
+The dataset contains 54,303 images across 38 PlantVillage categories and downloads from the public Hugging Face mirror. Training uses its original leaf-grouped train/test splits. TensorFlow is used for training; production inference uses ONNX Runtime. The model only covers PlantVillage categories and is not a confirmed field diagnosis.
 
 ---
 

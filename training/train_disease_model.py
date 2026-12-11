@@ -1,14 +1,15 @@
 """
 Train a MobileNetV2 PlantVillage classifier and export an ONNX model.
 
-The public TensorFlow Datasets source can be used directly, or a class-folder
-dataset can be supplied with --dataset-source directory.
+The public PlantVillage dataset can be downloaded from Hugging Face, or a
+class-folder dataset can be supplied with --dataset-source directory.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -27,51 +28,111 @@ def _load_plantvillage_dataset(
     tf: Any,
     batch_size: int,
     img_size: tuple[int, int],
+    dataset_dir: Path,
 ) -> tuple[Any, Any, list[str]]:
     try:
-        import tensorflow_datasets as tfds
+        from huggingface_hub import hf_hub_download
     except ImportError as exc:
         raise RuntimeError(
-            "TensorFlow Datasets is not installed. Run "
+            "Hugging Face Hub is not installed. Run "
             "`python -m pip install -r requirements-training.txt`."
         ) from exc
 
-    raw_ds, info = tfds.load(
-        "plant_village",
-        split="train",
-        as_supervised=True,
-        with_info=True,
-        shuffle_files=True,
+    dataset_dir.mkdir(parents=True, exist_ok=True)
+    revision = "9e97599868962bd0079b8db4b7f1efa9185fa1e7"
+    archive_path = Path(
+        hf_hub_download(
+            repo_id="mohanty/PlantVillage",
+            repo_type="dataset",
+            filename="data.zip",
+            revision=revision,
+        )
     )
-    total_examples = int(info.splits["train"].num_examples)
-    class_names = list(info.features["label"].names)
-    validation_count = max(1, int(total_examples * 0.2))
-    shuffled = raw_ds.shuffle(
-        min(total_examples, 4096),
-        seed=42,
-        reshuffle_each_iteration=False,
-    )
-    validation_raw = shuffled.take(validation_count)
-    training_raw = shuffled.skip(validation_count)
-    num_classes = len(class_names)
-    autotune = tf.data.AUTOTUNE
+    data_root = dataset_dir / "extracted"
+    color_dir = data_root / "raw" / "color"
+    if not color_dir.is_dir():
+        data_root.mkdir(parents=True, exist_ok=True)
+        root = data_root.resolve()
+        with zipfile.ZipFile(archive_path) as archive:
+            for entry in archive.infolist():
+                target = (data_root / entry.filename).resolve()
+                if target != root and root not in target.parents:
+                    raise ValueError("PlantVillage archive contains an unsafe path.")
+            archive.extractall(data_root)
+    if not color_dir.is_dir():
+        raise FileNotFoundError(
+            f"PlantVillage color images were not found in '{archive_path}'."
+        )
 
-    def preprocess(image: Any, label: Any) -> tuple[Any, Any]:
-        image = tf.image.resize(image, img_size)
-        image = tf.cast(image, tf.float32)
-        return image, tf.one_hot(label, num_classes)
+    class_names = sorted(path.name for path in color_dir.iterdir() if path.is_dir())
+    if len(class_names) != 38:
+        raise ValueError(
+            f"Expected 38 PlantVillage classes, found {len(class_names)}."
+        )
+    class_ids = {name: index for index, name in enumerate(class_names)}
+    split_paths = {
+        split: Path(
+            hf_hub_download(
+                repo_id="mohanty/PlantVillage",
+                repo_type="dataset",
+                filename=f"splits/color_{split}.txt",
+                revision=revision,
+            )
+        )
+        for split in ("train", "test")
+    }
 
-    train_ds = (
-        training_raw
-        .shuffle(2048, seed=43, reshuffle_each_iteration=True)
-        .map(preprocess, num_parallel_calls=autotune)
-        .batch(batch_size)
-    )
-    val_ds = (
-        validation_raw
-        .map(preprocess, num_parallel_calls=autotune)
-        .batch(batch_size)
-    )
+    def dataset_from_split(split_path: Path, shuffle: bool) -> Any:
+        image_paths: list[str] = []
+        labels: list[int] = []
+        with split_path.open(encoding="utf-8") as split_file:
+            for line in split_file:
+                relative_path = line.strip()
+                if not relative_path:
+                    continue
+                image_path = (data_root / relative_path).resolve()
+                if color_dir.resolve() not in image_path.parents:
+                    raise ValueError("PlantVillage split contains an unsafe image path.")
+                class_name = image_path.parent.name
+                if class_name not in class_ids:
+                    raise ValueError(
+                        f"Unknown PlantVillage class '{class_name}' in {split_path}."
+                    )
+                if not image_path.is_file():
+                    raise FileNotFoundError(
+                        f"PlantVillage image listed in {split_path} is missing: "
+                        f"{image_path}"
+                    )
+                image_paths.append(str(image_path))
+                labels.append(class_ids[class_name])
+
+        dataset = tf.data.Dataset.from_tensor_slices((image_paths, labels))
+
+        def preprocess(image_path: Any, label: Any) -> tuple[Any, Any]:
+            image = tf.io.read_file(image_path)
+            image = tf.image.decode_image(
+                image,
+                channels=3,
+                expand_animations=False,
+            )
+            image = tf.image.resize(image, img_size)
+            image = tf.cast(image, tf.float32)
+            return image, tf.one_hot(label, len(class_names))
+
+        dataset = dataset.map(
+            preprocess,
+            num_parallel_calls=tf.data.AUTOTUNE,
+        )
+        if shuffle:
+            dataset = dataset.shuffle(
+                min(len(image_paths), 4096),
+                seed=42,
+                reshuffle_each_iteration=True,
+            )
+        return dataset.batch(batch_size)
+
+    train_ds = dataset_from_split(split_paths["train"], shuffle=True)
+    val_ds = dataset_from_split(split_paths["test"], shuffle=False)
     return train_ds, val_ds, class_names
 
 
@@ -84,8 +145,8 @@ def _load_directory_dataset(
     if not dataset_dir.exists():
         raise FileNotFoundError(
             f"PlantVillage dataset directory not found at '{dataset_dir}'. "
-            "Use --dataset-source plantvillage to download the public dataset "
-            "through TensorFlow Datasets, or provide class folders under --data-dir."
+            "Use --dataset-source plantvillage to download the public dataset, "
+            "or provide class folders under --data-dir."
         )
 
     train_dir = dataset_dir / "train" if (dataset_dir / "train").exists() else dataset_dir
@@ -157,6 +218,7 @@ def train_disease_classifier(
             tf,
             batch_size,
             img_size,
+            dataset_dir,
         )
     elif dataset_source == "directory":
         train_ds, val_ds, class_names = _load_directory_dataset(
