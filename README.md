@@ -36,8 +36,13 @@ ROOTX is a modular, AI-powered smart agriculture platform built with **Streamlit
 ROOTX/
 ├── app.py
 ├── requirements.txt
+├── requirements-local.txt
+├── vercel_app.py
+├── vercel.json
 ├── README.md
 ├── .env.example
+├── web/
+│   └── index.html
 ├── assets/
 │   ├── generate_assets.py
 │   ├── logo.png
@@ -110,9 +115,9 @@ This writes `models/disease_detection_model.keras` and `models/disease_classes.j
 
 1. **Open the Project Folder in VS Code**
    - File -> Open Folder -> select `RootX`.
-2. **Create / Activate a Python Environment (Recommended Python 3.10 or 3.11)**
+2. **Create / Activate a Python Environment (Python 3.10–3.12)**
    ```powershell
-   python -m pip install -r requirements.txt
+   python -m pip install -r requirements-local.txt
    ```
    *(If `pip.exe` is restricted on your Windows machine, use `python -m pip` as shown above.)*
 3. **Configure Environment Variables (Optional)**
@@ -122,3 +127,22 @@ This writes `models/disease_detection_model.keras` and `models/disease_classes.j
    python -m streamlit run app.py
    ```
 5. Open the URL printed in the VS Code terminal (typically `http://localhost:8501`).
+
+## Deploying the Vercel Web App
+
+The project includes a separate FastAPI web entry point for Vercel. It reuses the
+crop, soil, weather, irrigation, profit, explainability, and leaf-analysis
+modules while leaving the Streamlit app available for local use.
+
+1. Import the `REFiLA99/RootX` repository into Vercel and deploy from the
+   repository root. The Vercel entry point is configured as
+   `vercel_app:app`; Python 3.12 is selected in `.python-version`.
+2. Redeploy after pushing changes. Set `OPENWEATHER_API_KEY` in Vercel project
+   environment variables only if you want OpenWeatherMap; Open-Meteo works
+   without a key.
+
+The Vercel app does not use the local SQLite farmer-history database because
+Vercel Function filesystems are temporary. The hosted leaf checker uses the
+clearly labelled demo heuristic unless a trained disease model and its runtime
+are added separately. Install `requirements-local.txt` to run the original
+Streamlit interface and its optional TensorFlow support locally.

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153d2a">
+  <title>ROOTX | SmartFarm AI</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #193329;
+      --muted: #718078;
+      --green: #23734b;
+      --green-dark: #153d2a;
+      --lime: #d7edb4;
+      --paper: #f5f7f1;
+      --line: #e2e8de;
+      --white: #fff;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input, select { font: inherit; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
+    aside { background: var(--green-dark); color: #fff; padding: 26px 18px; display: flex; flex-direction: column; gap: 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--green-dark); background: var(--lime); font-size: 22px; }
+    .brand strong { font-size: 18px; letter-spacing: .12em; }
+    .brand small { display: block; color: #b7c8bb; font-size: 11px; letter-spacing: .02em; margin-top: 2px; }
+    nav { display: grid; gap: 7px; }
+    nav button { text-align: left; border: 0; color: #d0ddd1; background: transparent; padding: 12px 13px; border-radius: 10px; cursor: pointer; }
+    nav button:hover, nav button.active { color: #fff; background: #ffffff19; }
+    .aside-note { margin-top: auto; font-size: 12px; line-height: 1.65; color: #b7c8bb; padding: 12px; border: 1px solid #ffffff25; border-radius: 12px; }
+    main { min-width: 0; padding: 32px clamp(18px, 4vw, 56px) 60px; }
+    .topline { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; gap: 16px; }
+    .eyebrow { color: var(--green); text-transform: uppercase; letter-spacing: .15em; font-weight: 750; font-size: 11px; }
+    h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin: 8px 0 9px; letter-spacing: -.04em; }
+    h2 { font-size: 20px; margin: 0 0 6px; }
+    h3 { font-size: 15px; margin: 0 0 9px; }
+    p { color: var(--muted); line-height: 1.65; margin: 0; }
+    .status { display: inline-flex; gap: 8px; align-items: center; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 9px 13px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; background: #39a96b; border-radius: 50%; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hero { border-radius: 22px; padding: clamp(24px, 5vw, 48px); background: radial-gradient(circle at 85% 15%, #d2e8b8 0, transparent 27%), linear-gradient(120deg, #fff 5%, #eaf3e3 100%); border: 1px solid var(--line); }
+    .hero h1 { max-width: 660px; font-size: clamp(32px, 5.2vw, 54px); }
+    .hero p { max-width: 590px; font-size: 15px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 25px; }
+    .grid { display: grid; gap: 16px; }
+    .feature-grid { grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); margin-top: 22px; }
+    .feature { background: #fff; padding: 19px; border: 1px solid var(--line); border-radius: 15px; }
+    .feature span { font-size: 21px; }
+    .feature h3 { margin-top: 13px; }
+    .feature p { font-size: 13px; }
+    .panel { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: clamp(18px, 3vw, 28px); margin-top: 18px; }
+    .panel-head { margin-bottom: 19px; }
+    .panel-head p { font-size: 13px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    label { display: grid; gap: 7px; color: #4c6056; font-size: 12px; font-weight: 650; }
+    input, select { width: 100%; min-width: 0; padding: 11px 12px; border: 1px solid #dce5dc; background: #fff; color: var(--ink); border-radius: 9px; outline: none; }
+    input:focus, select:focus { border-color: #55a271; box-shadow: 0 0 0 3px #55a27120; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .btn { border: 1px solid transparent; background: var(--green); color: #fff; border-radius: 9px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: #185e3b; }
+    .btn.secondary { background: #fff; color: var(--green); border-color: var(--line); }
+    .btn:disabled { opacity: .6; cursor: wait; }
+    .result { margin-top: 16px; }
+    .result:empty { display: none; }
+    .alert { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: 13px; line-height: 1.5; }
+    .alert.error { background: #fff0ee; color: #9c2c22; border: 1px solid #f1d0ca; }
+    .alert.info { background: #eef6ec; color: #315b3c; border: 1px solid #d8e8d4; }
+    .result-card { padding: 17px; border: 1px solid var(--line); border-radius: 12px; background: #fbfcf9; margin-top: 11px; }
+    .crop-row, .metric-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-bottom: 1px solid var(--line); padding: 11px 0; }
+    .crop-row:last-child, .metric-row:last-child { border-bottom: 0; }
+    .score { color: var(--green); font-weight: 800; }
+    .result small { color: var(--muted); }
+    .result ul { padding-left: 20px; color: #53665b; line-height: 1.65; }
+    .result pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #40564a; font-size: 12px; line-height: 1.6; }
+    .upload { border: 1px dashed #b9cbb9; padding: 22px; text-align: center; border-radius: 12px; background: #fbfdf9; }
+    .disclaimer { font-size: 12px; line-height: 1.6; margin-top: 20px; }
+    footer { color: var(--muted); font-size: 11px; margin-top: 42px; }
+    @media (max-width: 760px) {
+      .shell { display: block; }
+      aside { padding: 14px 13px; gap: 14px; }
+      .brand { padding: 0 4px; }
+      nav { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
+      nav button { white-space: nowrap; padding: 9px 11px; font-size: 12px; }
+      .aside-note { display: none; }
+      main { padding: 22px 15px 40px; }
+      .topline { margin-bottom: 20px; }
+    }
+    @media (max-width: 460px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .status { font-size: 0; padding: 10px; }
+      .status .dot { width: 9px; height: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside>
+      <div class="brand"><div class="brand-mark">🌱</div><div><strong>ROOTX</strong><small>Smart decisions for farming</small></div></div>
+      <nav aria-label="Main navigation">
+        <button class="active" data-view="home">⌂ &nbsp; Overview</button>
+        <button data-view="crop">✳ &nbsp; Crop advisor</button>
+        <button data-view="soil">◉ &nbsp; Soil analysis</button>
+        <button data-view="weather">☼ &nbsp; Weather</button>
+        <button data-view="irrigation">↗ &nbsp; Irrigation</button>
+        <button data-view="profit">₹ &nbsp; Profit planner</button>
+        <button data-view="disease">✿ &nbsp; Leaf check</button>
+      </nav>
+      <div class="aside-note">ROOTX provides planning estimates and educational guidance. Verify important agronomic decisions with a local expert.</div>
+    </aside>
+    <main>
+      <div class="topline">
+        <div><div class="eyebrow">RootX · SmartFarm AI</div><h1 id="page-title">Grow with better information.</h1></div>
+        <div class="status"><span class="dot"></span> API connected</div>
+      </div>
+
+      <section id="view-home" class="view active">
+        <div class="hero">
+          <div class="eyebrow">From roots to revolution</div>
+          <h1>Smart decisions.<br>Sustainable farming.</h1>
+          <p>Explore crop recommendations, soil insights, local weather, irrigation planning and farm economics—all in one place.</p>
+          <div class="hero-actions"><button class="btn" data-open="crop">Get crop advice</button><button class="btn secondary" data-open="soil">Check soil health</button></div>
+        </div>
+        <div class="grid feature-grid">
+          <article class="feature"><span>🌾</span><h3>Crop recommendation</h3><p>ML-based top-three crop suggestions with field-fit explanations.</p></article>
+          <article class="feature"><span>🧪</span><h3>Soil analysis</h3><p>Review entered NPK and pH values against reference ranges.</p></article>
+          <article class="feature"><span>☁️</span><h3>Weather outlook</h3><p>Live conditions, five-day outlook and farming alerts.</p></article>
+          <article class="feature"><span>💧</span><h3>Irrigation planner</h3><p>Estimate water needs using crop, soil moisture and weather.</p></article>
+          <article class="feature"><span>📊</span><h3>Profit planner</h3><p>Estimate expenses, revenue, margin and break-even price.</p></article>
+          <article class="feature"><span>🍃</span><h3>Leaf check</h3><p>Educational image screening with transparent demo-mode notices.</p></article>
+        </div>
+        <p class="disclaimer">Hosted mode note: farmer history is not stored on the server. Vercel functions use temporary local storage; use the local Streamlit app for its SQLite history.</p>
+      </section>
+
+      <section id="view-crop" class="view">
+        <div class="panel">
+          <div class="panel-head"><h2>AI crop recommendation</h2><p>Enter soil and climate readings to see the model’s top three matches and explanation.</p></div>
+          <form id="crop-form">
+            <div class="form-grid">
+              <label>Nitrogen (N)<input name="n" type="number" value="90" min="0" step="any" required></label>
+              <label>Phosphorus (P)<input name="p" type="number" value="42" min="0" step="any" required></label>
+              <label>Potassium (K)<input name="k" type="number" value="43" min="0" step="any" required></label>
+              <label>Soil pH<input name="ph" type="number" value="6.5" min="0" max="14" step="any" required></label>
+              <label>Temperature (°C)<input name="temperature" type="number" value="25" step="any" required></label>
+              <label>Humidity (%)<input name="humidity" type="number" value="70" min="0" max="100" step="any" required></label>
+              <label>Rainfall (mm)<input name="rainfall" type="number" value="100" min="0" step="any" required></label>
+              <label>State/region<select name="state" id="crop-state"></select></label>
+              <label>District<input name="district" value="Manual Entry"></label>
+              <label>Season<select name="season" id="crop-season"></select></label>
+            </div>
+            <div class="actions"><button class="btn" type="submit">Recommend crops</button></div>
+          </form>
+          <div class="result" id="crop-result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="view-soil" class="view">
+        <div class="panel">
+          <div class="panel-head"><h2>Soil health analysis</h2><p>Use your soil-test values to review nutrients, pH and general improvement guidance.</p></div>
+          <form id="soil-form"><div class="form-grid">
+            <label>Nitrogen (N)<input name="n" type="number" value="80" min="0" max="300" step="any" required></label>
+            <label>Phosphorus (P)<input name="p" type="number" value="45" min="0" max="300" step="any" required></label>
+            <label>Potassium (K)<input name="k" type="number" value="45" min="0" max="350" step="any" required></label>
+            <label>Soil pH<input name="ph" type="number" value="6.5" min="0" max="14" step="any" required></label>
+          </div><div class="actions"><button class="btn" type="submit">Analyze soil</button></div></form>
+          <div class="result" id="soil-result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="view-weather" class="view">
+        <div class="panel">
+          <div class="panel-head"><h2>Weather & farming alerts</h2><p>Get current conditions and a five-day forecast for a nearby city or district.</p></div>
+          <form id="weather-form"><div class="form-grid"><label>City or district<input name="city" value="Pune" minlength="2" required></label></div><div class="actions"><button class="btn" type="submit">Get weather</button></div></form>
+          <div class="result" id="weather-result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="view-irrigation" class="view">
+        <div class="panel">
+          <div class="panel-head"><h2>Smart irrigation planner</h2><p>Estimate whether irrigation is needed and the suggested water depth.</p></div>
+          <form id="irrigation-form"><div class="form-grid">
+            <label>Crop<select name="crop" class="crop-select"></select></label>
+            <label>Soil moisture (%) · optional<input name="soil_moisture_pct" type="number" min="0" max="100" step="any" placeholder="Leave empty if unknown"></label>
+            <label>Temperature (°C)<input name="temperature_c" type="number" value="28" step="any" required></label>
+            <label>Humidity (%)<input name="humidity_pct" type="number" value="65" min="0" max="100" step="any" required></label>
+            <label>Expected rain (mm)<input name="expected_rain_mm" type="number" value="0" min="0" step="any" required></label>
+            <label>Growth stage<select name="growth_stage" id="growth-stage"></select></label>
+          </div><div class="actions"><button class="btn" type="submit">Plan irrigation</button></div></form>
+          <div class="result" id="irrigation-result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="view-profit" class="view">
+        <div class="panel">
+          <div class="panel-head"><h2>Profit & yield planner</h2><p>Enter your costs and expected yield. Baselines are editable estimates, not market guarantees.</p></div>
+          <form id="profit-form"><div class="form-grid">
+            <label>Crop<select name="crop" class="crop-select" id="profit-crop"></select></label>
+            <label>Area (acres)<input name="area_acres" type="number" min="0.01" value="1" step="any" required></label>
+            <label>Seed / planting cost (₹)<input name="seed_cost" type="number" min="0" value="2200" step="any" required></label>
+            <label>Fertilizer / amendments (₹)<input name="fertilizer_cost" type="number" min="0" value="5200" step="any" required></label>
+            <label>Labour / operations (₹)<input name="labour_cost" type="number" min="0" value="9500" step="any" required></label>
+            <label>Irrigation / energy (₹)<input name="irrigation_cost" type="number" min="0" value="3200" step="any" required></label>
+            <label>Other expenses (₹)<input name="other_expenses" type="number" min="0" value="2500" step="any" required></label>
+            <label>Expected yield (quintals)<input name="expected_yield_total" type="number" min="0" value="22" step="any" required></label>
+            <label>Selling price / quintal (₹)<input name="selling_price_per_unit" type="number" min="0" value="2300" step="any" required></label>
+          </div><div class="actions"><button class="btn" type="submit">Estimate profit</button><button class="btn secondary" id="load-baseline" type="button">Load crop baseline</button></div></form>
+          <div class="result" id="profit-result" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="view-disease" class="view">
+        <div class="panel">
+          <div class="panel-head"><h2>Leaf image check</h2><p>Upload a clear leaf photo for an educational visual screen.</p></div>
+          <form id="disease-form"><div class="upload"><label>Choose a leaf image<input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit">Analyze image</button></div></form>
+          <div class="result" id="disease-result" aria-live="polite"></div>
+          <p class="disclaimer">A trained PlantVillage model is not included in this hosted build. The current detector uses the clearly labelled visual demo heuristic and is not a plant pathology diagnosis.</p>
+        </div>
+      </section>
+      <footer>ROOTX SmartFarm AI · Advice and estimates are informational. Confirm soil, disease and financial decisions with qualified local experts.</footer>
+    </main>
+  </div>
+
+  <script>
+    const titles = {
+      home: "Grow with better information.", crop: "Find the right crop for your field.",
+      soil: "Understand your soil inputs.", weather: "Plan around local conditions.",
+      irrigation: "Use water with intention.", profit: "Plan the season’s economics.",
+      disease: "Check a leaf, cautiously."
+    };
+    const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[char]);
+    const format = (value) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(Number(value) || 0);
+
+    function showView(name) {
+      document.querySelectorAll(".view").forEach((view) => view.classList.toggle("active", view.id === `view-${name}`));
+      document.querySelectorAll("nav button[data-view]").forEach((button) => button.classList.toggle("active", button.dataset.view === name));
+      document.getElementById("page-title").textContent = titles[name] || titles.home;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.view)));
+    document.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.open)));
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, options);
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.detail || `Request failed (${response.status}).`);
+      return body;
+    }
+    function bindForm(formId, resultId, handler) {
+      const form = document.getElementById(formId);
+      const result = document.getElementById(resultId);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        button.disabled = true;
+        result.innerHTML = '<div class="alert info">Working…</div>';
+        try {
+          const data = await handler(new FormData(form));
+          result.innerHTML = data;
+        } catch (error) {
+          result.innerHTML = `<div class="alert error">${esc(error.message)}</div>`;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+    function postJSON(path, data) {
+      return request(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    }
+    function card(title, body) {
+      return `<article class="result-card"><h3>${esc(title)}</h3>${body}</article>`;
+    }
+    function bulletList(items) {
+      return `<ul>${(items || []).map((item) => `<li>${esc(item)}</li>`).join("")}</ul>`;
+    }
+    function fillCropSelect(select, crops) {
+      select.innerHTML = crops.map((crop) => `<option value="${esc(crop)}">${esc(crop.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase()))}</option>`).join("");
+    }
+
+    let currentReportUrl = null;
+    bindForm("crop-form", "crop-result", async (form) => {
+      const payload = Object.fromEntries(form.entries());
+      ["n", "p", "k", "ph", "temperature", "humidity", "rainfall"].forEach((key) => payload[key] = Number(payload[key]));
+      const result = await postJSON("/api/crop", payload);
+      if (currentReportUrl) URL.revokeObjectURL(currentReportUrl);
+      currentReportUrl = URL.createObjectURL(new Blob([result.report], { type: "text/markdown" }));
+      const crops = result.recommendation.top_three.map((item) =>
+        `<div class="crop-row"><div><strong>#${item.rank} ${esc(item.crop)}</strong><br><small>${esc(item.why_recommended)}</small></div><span class="score">${format(item.probability_pct)}%</span></div>`
+      ).join("");
+      return card("Top crop matches", crops) +
+        card("Field note", `<p>${esc(result.recommendation.region_note)}</p><p><strong>Model:</strong> ${esc(result.recommendation.model_name)}</p>`) +
+        card("Why the top crop fits", `<p>${esc(result.explanation.top_1_narrative)}</p><p>${esc(result.explanation.alternatives_narrative)}</p><small>${esc(result.explanation.causation_disclaimer)}</small>`) +
+        card("Cultivation guidance", result.recommendation.top_three.map((item) => `<p><strong>${esc(item.crop)}:</strong> ${esc(item.guidance)}</p>`).join("")) +
+        `<div class="actions"><a class="btn secondary" href="${currentReportUrl}" download="rootx-crop-recommendation.md">Download crop report</a></div>`;
+    });
+
+    bindForm("soil-form", "soil-result", async (form) => {
+      const payload = Object.fromEntries(form.entries());
+      ["n", "p", "k", "ph"].forEach((key) => payload[key] = Number(payload[key]));
+      const data = await postJSON("/api/soil", payload);
+      const nutrients = data.nutrients.map((item) => `<div class="metric-row"><span><strong>${esc(item.name)}</strong><br><small>${esc(item.advice)}</small></span><span>${format(item.value)} · ${esc(item.status)}</span></div>`).join("");
+      return card(`Soil health index · ${format(data.soil_health_index)}/100`, `<p>${esc(data.summary)}</p>${nutrients}`) + card("pH guidance", `<p><strong>${esc(data.ph_analysis.status)}:</strong> ${esc(data.ph_analysis.suggestion)}</p><small>${esc(data.lab_disclaimer)}</small>`);
+    });
+
+    bindForm("weather-form", "weather-result", async (form) => {
+      const data = await request(`/api/weather?city=${encodeURIComponent(form.get("city"))}`);
+      const forecast = data.forecast.map((day) => `<div class="metric-row"><span><strong>${esc(day.date)}</strong><br><small>${esc(day.condition)}</small></span><span>${format(day.temp_min)}–${format(day.temp_max)} °C · ${format(day.rainfall_mm)} mm rain</span></div>`).join("");
+      const alerts = data.alerts.length ? data.alerts.map((alert) => `<p><strong>${esc(alert.title)}:</strong> ${esc(alert.detail)}</p>`).join("") : "<p>No major weather alerts.</p>";
+      return card(`${esc(data.location)} · ${esc(data.condition)}`, `<p><strong>${format(data.temperature_c)} °C</strong> · Humidity ${format(data.humidity_pct)}% · Rain ${format(data.rainfall_mm)} mm</p><small>${esc(data.source)}</small>`) + card("Five-day outlook", forecast) + card("Farming alerts", alerts + bulletList(data.cultivation_impacts));
+    });
+
+    bindForm("irrigation-form", "irrigation-result", async (form) => {
+      const payload = Object.fromEntries(form.entries());
+      ["temperature_c", "humidity_pct", "expected_rain_mm"].forEach((key) => payload[key] = Number(payload[key]));
+      payload.soil_moisture_pct = payload.soil_moisture_pct === "" ? null : Number(payload.soil_moisture_pct);
+      const data = await postJSON("/api/irrigation", payload);
+      return card(data.decision, `<p><strong>${format(data.water_needed_mm)} mm</strong> · ${esc(data.demand_tier)} water demand</p><p>${esc(data.watering_suggestion)}</p><p>${esc(data.moisture_note)}</p>${bulletList(data.water_saving_tips)}<small>${esc(data.hardware_disclaimer)}</small>`);
+    });
+
+    bindForm("profit-form", "profit-result", async (form) => {
+      const payload = Object.fromEntries(form.entries());
+      ["area_acres", "seed_cost", "fertilizer_cost", "labour_cost", "irrigation_cost", "other_expenses", "expected_yield_total", "selling_price_per_unit"].forEach((key) => payload[key] = Number(payload[key]));
+      const data = await postJSON("/api/profit", payload);
+      return card("Estimated season outcome", `<div class="metric-row"><span>Total expenses</span><strong>₹${format(data.total_expenses)}</strong></div><div class="metric-row"><span>Expected revenue</span><strong>₹${format(data.expected_revenue)}</strong></div><div class="metric-row"><span>Estimated profit / loss</span><strong>₹${format(data.estimated_profit)}</strong></div><div class="metric-row"><span>Margin · ROI · Break-even</span><span>${format(data.profit_margin_pct)}% · ${format(data.roi_pct)}% · ₹${format(data.break_even_price)}</span></div><small>${esc(data.disclaimer)}</small>`);
+    });
+
+    bindForm("disease-form", "disease-result", async (form) => {
+      const data = await request("/api/disease", { method: "POST", body: form });
+      return card(data.predicted_condition, `<p><strong>${format(data.confidence_pct)}%</strong> · ${esc(data.analysis_mode)}</p><p>${esc(data.notice)}</p>${bulletList(data.guidance.prevention)}${bulletList(data.guidance.treatment)}`);
+    });
+
+    document.getElementById("load-baseline").addEventListener("click", async () => {
+      const form = document.getElementById("profit-form");
+      const button = document.getElementById("load-baseline");
+      button.disabled = true;
+      try {
+        const baseline = await request(`/api/profit/baseline/${encodeURIComponent(form.elements.crop.value)}`);
+        const costFields = { seed: "seed_cost", fertilizer: "fertilizer_cost", labour: "labour_cost", irrigation: "irrigation_cost", other: "other_expenses" };
+        Object.entries(costFields).forEach(([key, field]) => form.elements[field].value = baseline[key]);
+        form.elements.expected_yield_total.value = baseline.yield_qtl_acre * Number(form.elements.area_acres.value);
+        form.elements.selling_price_per_unit.value = baseline.price_qtl;
+      } catch (error) {
+        document.getElementById("profit-result").innerHTML = `<div class="alert error">${esc(error.message)}</div>`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function initialize() {
+      try {
+        const meta = await request("/api/meta");
+        fillCropSelect(document.querySelectorAll(".crop-select")[0], meta.crops);
+        fillCropSelect(document.querySelectorAll(".crop-select")[1], meta.crops);
+        document.querySelectorAll(".crop-select").forEach((select) => select.value = "rice");
+        document.getElementById("crop-state").innerHTML = Object.keys(meta.regions).map((region) => `<option value="${esc(region)}">${esc(region)}</option>`).join("");
+        document.getElementById("crop-season").innerHTML = meta.seasons.map((season) => `<option value="${esc(season)}">${esc(season)}</option>`).join("");
+        document.getElementById("growth-stage").innerHTML = meta.growth_stages.map((stage) => `<option value="${esc(stage)}">${esc(stage)}</option>`).join("");
+      } catch (error) {
+        document.querySelector(".status").innerHTML = `<span class="dot" style="background:#c45142"></span> API unavailable`;
+        document.getElementById("view-home").insertAdjacentHTML("beforeend", `<div class="alert error">${esc(error.message)}</div>`);
+      }
+    }
+    initialize();
+  </script>
+</body>
+</html>

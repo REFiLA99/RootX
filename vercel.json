@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "vercel_app.py": {
+      "includeFiles": "{models/*.pkl,models/model_metrics.json,web/index.html}"
+    }
+  }
+}
