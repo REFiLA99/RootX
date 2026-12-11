@@ -297,6 +297,20 @@
       return card("Uploaded leaf photo", `<figure><img class="disease-preview" src="${currentDiseasePreviewUrl}" alt="Uploaded leaf photo"><figcaption>${esc(file.name)}</figcaption></figure>`);
     }
 
+    function diseaseEvidenceCard(evidence) {
+      const metrics = evidence.visual_metrics;
+      const rows = [
+        ["Green-dominant pixels", metrics.green_dominant_pct],
+        ["Yellow-toned pixels", metrics.yellow_toned_pct],
+        ["Brown/dark-toned pixels", metrics.brown_or_dark_toned_pct],
+        ["Other visible colors", metrics.other_colors_pct],
+      ].map(([label, value]) => `<div class="metric-row"><span>${label}</span><strong>${format(value)}%</strong></div>`).join("");
+      const overlay = evidence.highlighted_image_data_uri
+        ? `<figure><img class="disease-preview" src="${esc(evidence.highlighted_image_data_uri)}" alt="Approximate color cue overlay"><figcaption>${esc(evidence.highlight_note)}</figcaption></figure>`
+        : `<p>No strong discolored color patches next to green pixels were highlighted.</p><small>${esc(evidence.highlight_note)}</small>`;
+      return card("Image evidence (approximate color cues)", `<p>${esc(evidence.appearance_description)}</p>${overlay}${rows}`);
+    }
+
     document.querySelector('#disease-form input[name="image"]').addEventListener("change", (event) => {
       const file = event.target.files[0];
       const result = document.getElementById("disease-result");
@@ -365,13 +379,22 @@
         if (!data.classification_available) {
           return photo + card(
             "Image appearance (color-only)",
-            `<p>${esc(data.appearance_description)}</p><p class="alert info">${esc(data.notice)}</p>`
-          );
+            `<p>${esc(data.notice)}</p>`
+          ) + diseaseEvidenceCard(data.visual_evidence);
         }
+        const candidates = data.top_candidates.slice(1).map((candidate) =>
+          `<div class="metric-row"><span>${esc(candidate.label)}</span><strong>${format(candidate.confidence_pct)}%</strong></div>`
+        ).join("");
         return photo + card(
           "PlantVillage model match",
-          `<p><strong>${esc(data.predicted_condition)}</strong></p><p>Model score (not certainty): ${format(data.confidence_pct)}% · ${esc(data.analysis_mode)}</p><p>${esc(data.guidance.symptoms)}</p><p>${esc(data.notice)}</p>${bulletList(data.guidance.prevention)}${bulletList(data.guidance.treatment)}`
-        );
+          `<p><strong>${esc(data.predicted_condition)}</strong></p><p>Uncalibrated model score: ${format(data.confidence_pct)}% · ${esc(data.analysis_mode)}</p><p>${esc(data.notice)}</p>`
+        ) +
+          diseaseEvidenceCard(data.visual_evidence) +
+          card("Other model matches (uncalibrated scores)", candidates) +
+          card("Likely cause and why it may occur", `<p>${esc(data.guidance.cause)}</p><p>${esc(data.guidance.why_it_occurs)}</p>`) +
+          card("Typical signs for this category", `<p>${esc(data.guidance.symptoms)}</p>`) +
+          card("Precautions", bulletList(data.guidance.precautions)) +
+          card("What to do next", bulletList(data.guidance.next_steps));
       } catch (error) {
         return `${photo}<div class="alert error">Disease analysis unavailable: ${esc(error.message)}</div>`;
       }
