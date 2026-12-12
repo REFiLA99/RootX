@@ -876,8 +876,11 @@
       try {
         const config = await request("/api/auth/config");
         if (!config.configured) {
+          const missingSettings = Array.isArray(config.missing) && config.missing.length
+            ? config.missing.join(" and ")
+            : "SUPABASE_URL and SUPABASE_ANON_KEY";
           setupNote.textContent =
-            "Registration and login are temporarily unavailable because this deployment is missing its Supabase configuration. The administrator must set SUPABASE_URL and SUPABASE_ANON_KEY, apply database/supabase_schema.sql, and enable email and SMS verification.";
+            `Registration and login are temporarily unavailable because this deployment is missing ${missingSettings}. Add the values from Supabase Project Settings > API, apply database/supabase_schema.sql, and enable email and SMS verification.`;
           setupNote.hidden = false;
           return;
         }

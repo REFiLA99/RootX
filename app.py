@@ -41,8 +41,8 @@ app = FastAPI(title="ROOTX SmartFarm AI", version="1.0.0")
 
 
 def _supabase_config() -> tuple[str, str] | None:
-    url = os.getenv("SUPABASE_URL", "").rstrip("/")
-    anon_key = os.getenv("SUPABASE_ANON_KEY", "")
+    url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
     if not url or not anon_key:
         return None
     return url, anon_key
@@ -50,9 +50,14 @@ def _supabase_config() -> tuple[str, str] | None:
 
 @app.get("/api/auth/config")
 def auth_config() -> dict[str, Any]:
+    missing = [
+        name
+        for name in ("SUPABASE_URL", "SUPABASE_ANON_KEY")
+        if not os.getenv(name, "").strip()
+    ]
     config = _supabase_config()
     if config is None:
-        return {"configured": False}
+        return {"configured": False, "missing": missing}
     return {"configured": True, "url": config[0], "anon_key": config[1]}
 
 

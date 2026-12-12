@@ -19,7 +19,26 @@ def _request(authorization: str = "") -> Request:
 class FarmerAuthenticationTests(unittest.TestCase):
     @patch.dict(os.environ, {"SUPABASE_URL": "", "SUPABASE_ANON_KEY": ""})
     def test_auth_config_reports_missing_supabase_settings(self):
-        self.assertEqual(auth_config(), {"configured": False})
+        self.assertEqual(
+            auth_config(),
+            {
+                "configured": False,
+                "missing": ["SUPABASE_URL", "SUPABASE_ANON_KEY"],
+            },
+        )
+
+    @patch.dict(
+        os.environ,
+        {
+            "SUPABASE_URL": "https://rootx-test.supabase.co",
+            "SUPABASE_ANON_KEY": "",
+        },
+    )
+    def test_auth_config_identifies_only_the_missing_setting(self):
+        self.assertEqual(
+            auth_config(),
+            {"configured": False, "missing": ["SUPABASE_ANON_KEY"]},
+        )
 
     @patch.dict(
         os.environ,
