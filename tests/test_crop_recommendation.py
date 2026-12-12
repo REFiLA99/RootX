@@ -2,12 +2,23 @@ import unittest
 from unittest.mock import patch
 
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
-from app import CropRequest, crop_recommendation, metadata
+from app import CropRequest, app, crop_recommendation, metadata
 from modules.regional_data import INDIAN_DISTRICTS, INDIAN_REGION_LANGUAGES, INDIAN_REGIONS
 
 
 class CropRecommendationTests(unittest.TestCase):
+    def test_website_and_metadata_api_are_public_without_an_account(self):
+        client = TestClient(app)
+        page = client.get("/")
+        metadata_response = client.get("/api/meta")
+
+        self.assertEqual(page.status_code, 200)
+        self.assertNotIn(b'id="auth-screen"', page.content)
+        self.assertEqual(metadata_response.status_code, 200)
+        self.assertIn("crops", metadata_response.json())
+
     def test_crop_model_loads_for_screenshot_request(self):
         response = crop_recommendation(
             CropRequest(

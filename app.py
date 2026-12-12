@@ -1,13 +1,11 @@
 from __future__ import annotations
 
-import os
 import sys
 from io import BytesIO
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, Field
@@ -16,8 +14,6 @@ import requests
 ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
-
-load_dotenv()
 
 from modules.crop_recommendation import build_recommendation_report, recommend_crops
 from modules.disease_detection import analyze_leaf_image
@@ -38,79 +34,6 @@ MAX_IMAGE_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 25_000_000
 
 app = FastAPI(title="ROOTX SmartFarm AI", version="1.0.0")
-
-
-def _supabase_config() -> tuple[str, str] | None:
-    url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
-    anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
-    if not url or not anon_key:
-        return None
-    return url, anon_key
-
-
-@app.get("/api/auth/config")
-def auth_config() -> dict[str, Any]:
-    missing = [
-        name
-        for name in ("SUPABASE_URL", "SUPABASE_ANON_KEY")
-        if not os.getenv(name, "").strip()
-    ]
-    config = _supabase_config()
-    if config is None:
-        return {"configured": False, "missing": missing}
-    return {"configured": True, "url": config[0], "anon_key": config[1]}
-
-
-def require_farmer_session(request: Request) -> dict[str, Any]:
-    config = _supabase_config()
-    if config is None:
-        raise HTTPException(
-            status_code=503,
-            detail="Farmer accounts are not configured on this server.",
-        )
-
-    scheme, separator, access_token = request.headers.get("authorization", "").partition(" ")
-    if not separator or scheme.lower() != "bearer" or not access_token.strip():
-        raise HTTPException(status_code=401, detail="Sign in to access ROOTX.")
-
-    url, anon_key = config
-    try:
-        response = requests.get(
-            f"{url}/auth/v1/user",
-            headers={
-                "apikey": anon_key,
-                "Authorization": f"Bearer {access_token.strip()}",
-            },
-            timeout=8,
-        )
-    except requests.RequestException as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="Farmer account verification is temporarily unavailable.",
-        ) from exc
-
-    if response.status_code in (401, 403):
-        raise HTTPException(status_code=401, detail="Your session is invalid or expired.")
-    if response.status_code != 200:
-        raise HTTPException(
-            status_code=503,
-            detail="Farmer account verification is temporarily unavailable.",
-        )
-    try:
-        user = response.json()
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="The account provider returned an invalid response.",
-        ) from exc
-
-    if not isinstance(user, dict) or not user.get("id"):
-        raise HTTPException(status_code=401, detail="Your session is invalid or expired.")
-    if not user.get("email_confirmed_at"):
-        raise HTTPException(status_code=403, detail="Confirm your email before continuing.")
-    if not user.get("phone_confirmed_at"):
-        raise HTTPException(status_code=403, detail="Verify your mobile number before continuing.")
-    return user
 
 
 class CropRequest(BaseModel):
@@ -166,7 +89,7 @@ def health() -> dict[str, str]:
     return {"status": "ok", "service": "ROOTX SmartFarm AI"}
 
 
-@app.get("/api/meta", dependencies=[Depends(require_farmer_session)])
+@app.get("/api/meta")
 def metadata() -> dict[str, Any]:
     return {
         "crops": sorted(CROP_INFO),
@@ -182,7 +105,7 @@ def metadata() -> dict[str, Any]:
     }
 
 
-@app.post("/api/crop", dependencies=[Depends(require_farmer_session)])
+@app.post("/api/crop")
 def crop_recommendation(request: CropRequest) -> dict[str, Any]:
     try:
         validate_region_selection(request.state, request.district)
@@ -210,7 +133,7 @@ def crop_recommendation(request: CropRequest) -> dict[str, Any]:
     }
 
 
-@app.post("/api/soil", dependencies=[Depends(require_farmer_session)])
+@app.post("/api/soil")
 def soil_analysis(request: SoilRequest) -> dict[str, Any]:
     try:
         return analyze_soil(request.n, request.p, request.k, request.ph)
@@ -218,7 +141,7 @@ def soil_analysis(request: SoilRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@app.get("/api/weather", dependencies=[Depends(require_farmer_session)])
+@app.get("/api/weather")
 def weather(city: str = Query(min_length=2, max_length=100)) -> dict[str, Any]:
     try:
         return fetch_weather(city)
@@ -228,7 +151,7 @@ def weather(city: str = Query(min_length=2, max_length=100)) -> dict[str, Any]:
         raise HTTPException(status_code=502, detail=f"Weather lookup failed: {exc}") from exc
 
 
-@app.post("/api/irrigation", dependencies=[Depends(require_farmer_session)])
+@app.post("/api/irrigation")
 def irrigation_advice(request: IrrigationRequest) -> dict[str, Any]:
     try:
         return recommend_irrigation(
@@ -243,12 +166,12 @@ def irrigation_advice(request: IrrigationRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@app.get("/api/profit/baseline/{crop}", dependencies=[Depends(require_farmer_session)])
+@app.get("/api/profit/baseline/{crop}")
 def profit_baseline(crop: str) -> dict[str, Any]:
     return get_crop_baseline(crop)
 
 
-@app.post("/api/profit", dependencies=[Depends(require_farmer_session)])
+@app.post("/api/profit")
 def profit_estimate(request: ProfitRequest) -> dict[str, Any]:
     try:
         return estimate_profit(
@@ -266,7 +189,7 @@ def profit_estimate(request: ProfitRequest) -> dict[str, Any]:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
-@app.post("/api/disease", dependencies=[Depends(require_farmer_session)])
+@app.post("/api/disease")
 async def disease_scan(image: UploadFile = File(...)) -> dict[str, Any]:
     if image.content_type is None or not image.content_type.startswith("image/"):
         raise HTTPException(status_code=415, detail="Upload a supported image file.")

@@ -21,28 +21,8 @@
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--paper); color: var(--ink); }
     button, input, select { font: inherit; }
-    .shell { min-height: 100vh; display: none; grid-template-columns: 248px minmax(0, 1fr); }
-    body.authenticated .shell { display: grid; }
-    body:not(.authenticated) .shell { display: none !important; }
+    .shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0, 1fr); }
     [hidden] { display: none !important; }
-    .auth-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
-    body.authenticated .auth-screen { display: none; }
-    .auth-card { width: min(100%, 520px); padding: clamp(22px, 5vw, 38px); border: 1px solid var(--line); border-radius: 20px; background: #fff; box-shadow: 0 18px 55px #19332912; }
-    .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-    .auth-brand .brand-mark { flex: 0 0 42px; }
-    .auth-card h1 { font-size: 28px; }
-    .auth-card > p { margin-bottom: 20px; font-size: 14px; }
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 18px 0; padding: 4px; background: var(--paper); border-radius: 11px; }
-    .auth-tabs button { border: 0; border-radius: 8px; padding: 10px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
-    .auth-tabs button.active { background: #fff; color: var(--green-dark); box-shadow: 0 1px 5px #19332914; }
-    .auth-form { display: grid; gap: 14px; }
-    .auth-form .btn { width: 100%; margin-top: 3px; }
-    .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .auth-switch { margin: 14px 0 0; text-align: center; font-size: 13px; }
-    .auth-switch button { border: 0; padding: 0; background: none; color: var(--green); font-weight: 700; text-decoration: underline; cursor: pointer; }
-    .auth-form .consent { display: flex; align-items: flex-start; gap: 9px; font-weight: 450; line-height: 1.5; }
-    .auth-form .consent input { width: 16px; height: 16px; min-width: 16px; margin: 2px 0 0; }
-    .auth-setup-note { font-size: 12px; }
     aside { background: var(--green-dark); color: #fff; padding: 26px 18px; display: flex; flex-direction: column; gap: 30px; }
     .brand { display: flex; align-items: center; gap: 11px; padding: 2px 8px; }
     .brand-mark { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--green-dark); background: var(--lime); font-size: 22px; }
@@ -116,7 +96,6 @@
     footer { color: var(--muted); font-size: 11px; margin-top: 42px; }
     @media (max-width: 760px) {
       .shell { display: block; }
-      body.authenticated .shell { display: block; }
       aside { padding: 14px 13px; gap: 14px; }
       .brand { padding: 0 4px; }
       nav { display: flex; overflow-x: auto; gap: 5px; padding-bottom: 2px; }
@@ -135,78 +114,6 @@
   </style>
 </head>
 <body>
-  <section id="auth-screen" class="auth-screen" aria-labelledby="auth-title">
-    <div class="auth-card">
-      <div class="auth-brand"><div class="brand-mark">🌱</div><div><strong>ROOTX</strong><small>Smart decisions for farming</small></div></div>
-      <h1 id="auth-title">Farmer account</h1>
-      <p>Register a new account or sign in to continue to ROOTX.</p>
-      <div id="auth-setup-note" class="alert error auth-setup-note" role="alert" hidden></div>
-      <div id="auth-message" class="alert info" role="status" aria-live="polite" hidden></div>
-      <div id="auth-forms">
-        <div id="auth-tabs" class="auth-tabs" role="tablist" aria-label="Account options">
-        <button id="login-tab" class="active" type="button" role="tab" aria-selected="true">Log in</button>
-        <button id="register-tab" type="button" role="tab" aria-selected="false">Create account</button>
-        </div>
-        <form id="login-form" class="auth-form">
-        <label>Email
-          <input id="login-email" type="email" autocomplete="username" maxlength="254" required>
-        </label>
-        <label>Password
-          <input id="login-password" type="password" autocomplete="current-password" maxlength="128" required>
-        </label>
-        <div class="auth-actions">
-          <button class="btn" type="submit" disabled>Log in</button>
-          <button class="btn secondary" type="reset">Reset</button>
-        </div>
-        </form>
-        <p id="login-switch" class="auth-switch">New to ROOTX? <button id="show-register" type="button">Create an account</button></p>
-        <form id="register-form" class="auth-form" hidden>
-        <label>Full name
-          <input id="register-name" type="text" autocomplete="name" maxlength="120" required>
-        </label>
-        <label>Username
-          <input id="register-username" type="text" autocomplete="username" minlength="3" maxlength="32" pattern="[A-Za-z0-9_.-]{3,32}" title="Use 3–32 letters, numbers, periods, underscores, or hyphens." required>
-        </label>
-        <label>Email
-          <input id="register-email" type="email" autocomplete="email" maxlength="254" required>
-        </label>
-        <label>Mobile number (include country code, e.g. +919876543210)
-          <input id="register-mobile" type="tel" autocomplete="tel" inputmode="tel" pattern="\+[1-9][0-9]{7,14}" title="Enter a valid international number, such as +919876543210." required>
-        </label>
-        <label>State / region (optional)
-          <input id="register-state" type="text" autocomplete="address-level1" maxlength="100">
-        </label>
-        <label>District (optional)
-          <input id="register-district" type="text" autocomplete="address-level2" maxlength="100">
-        </label>
-        <label>Password (at least 12 characters)
-          <input id="register-password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-        </label>
-        <label>Confirm password
-          <input id="register-password-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
-        </label>
-        <label class="consent">
-          <input id="register-consent" type="checkbox" required>
-          <span>I agree to store my name, username, email, mobile number, and optional region in this ROOTX service’s Supabase account database. Supabase Auth manages my password.</span>
-        </label>
-        <div class="auth-actions">
-          <button class="btn" type="submit" disabled>Create account</button>
-          <button class="btn secondary" type="reset">Reset</button>
-        </div>
-        </form>
-        <p id="register-switch" class="auth-switch" hidden>Already registered? <button id="show-login" type="button">Log in</button></p>
-        <form id="phone-verification-form" class="auth-form" hidden>
-        <p id="phone-verification-prompt">Enter the SMS verification code sent to your mobile number.</p>
-        <label>SMS verification code
-          <input id="phone-verification-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4,10}" maxlength="10" required>
-        </label>
-        <button class="btn" type="submit">Verify mobile and continue</button>
-        <button id="resend-phone-code" class="btn secondary" type="button">Resend SMS code</button>
-        </form>
-      </div>
-      <p class="auth-setup-note">Email and mobile verification are required. Your profile is private to your account.</p>
-    </div>
-  </section>
   <div class="shell">
     <aside>
       <div class="brand"><div class="brand-mark">🌱</div><div><strong>ROOTX</strong><small>Smart decisions for farming</small></div></div>
@@ -225,8 +132,7 @@
       <section class="profile-panel" aria-label="Farmer profile and language">
         <div>
           <strong class="profile-greeting" id="farmer-greeting" data-i18n="welcome">Welcome to ROOTX</strong>
-          <small class="profile-note" id="profile-note">Signed in to your farmer account.</small>
-          <button id="signout-button" class="btn secondary" type="button">Sign out</button>
+          <small class="profile-note" id="profile-note">Public access—no account required.</small>
         </div>
         <div class="profile-controls">
           <label><span data-i18n="language">App language</span><select id="ui-language" aria-label="App language"></select></label>
@@ -345,7 +251,6 @@
     </main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
   <script>
     const LANGUAGES = [
       ["en", "en-IN", "English", "English"], ["as", "as-IN", "অসমীয়া", "Assamese"],
@@ -549,18 +454,7 @@
     let activeView = "home";
     let regionLanguageGuide = {};
     let profileStorageAvailable = true;
-    let supabaseClient = null;
-    let farmerDisplayName = "";
-    let farmerEmail = "";
-    let pendingMobileNumber = "";
     let appInitialized = false;
-
-    function updateFarmerGreeting() {
-      document.getElementById("farmer-greeting").textContent =
-        farmerDisplayName ? `${textFor("welcome")}, ${farmerDisplayName}` : `${textFor("welcome")} ROOTX`;
-      document.getElementById("profile-note").textContent =
-        farmerEmail ? `Signed in as ${farmerEmail}` : "Farmer account";
-    }
 
     function applyLanguage(code) {
       const selectedLanguage = LANGUAGES.find((language) => language.code === code);
@@ -572,7 +466,6 @@
         if (translated) element.textContent = translated;
       });
       document.getElementById("ui-language").setAttribute("aria-label", textFor("language"));
-      updateFarmerGreeting();
       document.getElementById("page-title").textContent = textFor(titleKeys[activeView]);
       updateLocationPrompts();
       updateRegionLanguageGuide();
@@ -621,287 +514,10 @@
     document.querySelectorAll("[data-open]").forEach((button) => button.addEventListener("click", () => showView(button.dataset.open)));
 
     async function request(url, options = {}) {
-      const headers = new Headers(options.headers || {});
-      if (url.startsWith("/api/") && !url.startsWith("/api/auth/config") && !url.startsWith("/api/health")) {
-        if (!supabaseClient) throw new Error("Farmer account service is not configured.");
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error || !data.session) {
-          showLoginScreen("Your session has ended. Please sign in again.");
-          throw new Error("Sign in to continue.");
-        }
-        headers.set("Authorization", `Bearer ${data.session.access_token}`);
-      }
-      const response = await fetch(url, { ...options, headers });
+      const response = await fetch(url, options);
       const body = await response.json().catch(() => ({}));
-      if (response.status === 401 && supabaseClient) {
-        await supabaseClient.auth.signOut();
-        showLoginScreen(body.detail || "Your session has ended. Please sign in again.");
-      }
       if (!response.ok) throw new Error(body.detail || `Request failed (${response.status}).`);
       return body;
-    }
-
-    function setAuthMessage(message, type = "info") {
-      const element = document.getElementById("auth-message");
-      element.hidden = !message;
-      element.className = `alert ${type}`;
-      element.textContent = message;
-    }
-
-    function setAuthActionsEnabled(enabled) {
-      document.querySelectorAll("#login-form button[type='submit'], #register-form button[type='submit']")
-        .forEach((button) => {
-          button.disabled = !enabled;
-        });
-    }
-
-    function showAuthForm(name) {
-      document.getElementById("login-form").hidden = name !== "login";
-      document.getElementById("register-form").hidden = name !== "register";
-      document.getElementById("phone-verification-form").hidden = name !== "phone";
-      document.getElementById("login-switch").hidden = name !== "login";
-      document.getElementById("register-switch").hidden = name !== "register";
-      const tabs = document.getElementById("auth-tabs");
-      tabs.hidden = name === "phone";
-      document.getElementById("login-tab").classList.toggle("active", name === "login");
-      document.getElementById("register-tab").classList.toggle("active", name === "register");
-      document.getElementById("login-tab").setAttribute("aria-selected", String(name === "login"));
-      document.getElementById("register-tab").setAttribute("aria-selected", String(name === "register"));
-    }
-
-    function showLoginScreen(message, type = "info") {
-      document.body.classList.remove("authenticated");
-      document.getElementById("auth-screen").hidden = false;
-      farmerDisplayName = "";
-      farmerEmail = "";
-      pendingMobileNumber = "";
-      updateFarmerGreeting();
-      showAuthForm("login");
-      setAuthMessage(message, type);
-    }
-
-    async function activateFarmerSession(session) {
-      if (!session || !session.access_token) {
-        showLoginScreen("No valid sign-in session was returned. Please try again.", "error");
-        return;
-      }
-      const { data, error } = await supabaseClient.auth.getUser(session.access_token);
-      if (error || !data.user) {
-        await supabaseClient.auth.signOut();
-        showLoginScreen(error ? error.message : "Could not load your account.", "error");
-        return;
-      }
-
-      const user = data.user;
-      if (!user.email_confirmed_at) {
-        await supabaseClient.auth.signOut();
-        showLoginScreen("Confirm your email before signing in.", "error");
-        return;
-      }
-
-      const { data: profile, error: profileError } = await supabaseClient
-        .from("farmer_profiles")
-        .select("full_name, email, mobile_number")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      if (profileError || !profile) {
-        await supabaseClient.auth.signOut();
-        showLoginScreen(
-          "Your farmer profile could not be loaded. Ask the administrator to apply database/supabase_schema.sql.",
-          "error"
-        );
-        return;
-      }
-
-      if (!user.phone_confirmed_at) {
-        pendingMobileNumber = profile.mobile_number || user.phone || "";
-        if (!pendingMobileNumber) {
-          showLoginScreen("Your account has no mobile number. Contact the ROOTX administrator.", "error");
-          return;
-        }
-        document.getElementById("phone-verification-prompt").textContent =
-          `Enter the SMS code sent to ${pendingMobileNumber}.`;
-        showAuthForm("phone");
-        if (user.new_phone !== pendingMobileNumber) {
-          const { error: sendError } = await supabaseClient.auth.updateUser({
-            phone: pendingMobileNumber
-          });
-          if (sendError) {
-            setAuthMessage(
-              `Could not send the SMS code. Check the Supabase phone/SMS configuration. ${sendError.message}`,
-              "error"
-            );
-            return;
-          }
-        }
-        setAuthMessage("Verify your mobile number to finish registration.", "info");
-        return;
-      }
-
-      farmerDisplayName = profile.full_name || "Farmer";
-      farmerEmail = profile.email || user.email || "";
-      updateFarmerGreeting();
-      document.getElementById("auth-screen").hidden = true;
-      document.body.classList.add("authenticated");
-      setAuthMessage("");
-      if (!appInitialized) await initializeApp();
-    }
-
-    function bindAuthForms() {
-      document.getElementById("login-tab").addEventListener("click", () => {
-        showAuthForm("login");
-        setAuthMessage("");
-      });
-      document.getElementById("register-tab").addEventListener("click", () => {
-        showAuthForm("register");
-        setAuthMessage("");
-      });
-      document.getElementById("show-register").addEventListener("click", () => {
-        showAuthForm("register");
-        setAuthMessage("");
-      });
-      document.getElementById("show-login").addEventListener("click", () => {
-        showAuthForm("login");
-        setAuthMessage("");
-      });
-      document.getElementById("login-form").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const button = form.querySelector('button[type="submit"]');
-        button.disabled = true;
-        setAuthMessage("Signing in…");
-        try {
-          const { data, error } = await supabaseClient.auth.signInWithPassword({
-            email: document.getElementById("login-email").value.trim().toLowerCase(),
-            password: document.getElementById("login-password").value
-          });
-          if (error) throw error;
-          await activateFarmerSession(data.session);
-        } catch (error) {
-          setAuthMessage(error.message, "error");
-        } finally {
-          button.disabled = false;
-        }
-      });
-      document.getElementById("register-form").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const button = form.querySelector('button[type="submit"]');
-        const password = document.getElementById("register-password").value;
-        if (password !== document.getElementById("register-password-confirm").value) {
-          setAuthMessage("The passwords do not match.", "error");
-          return;
-        }
-        button.disabled = true;
-        setAuthMessage("Creating your account…");
-        try {
-          const { data, error } = await supabaseClient.auth.signUp({
-            email: document.getElementById("register-email").value.trim().toLowerCase(),
-            password,
-            options: {
-              emailRedirectTo: window.location.origin,
-              data: {
-                full_name: document.getElementById("register-name").value.trim(),
-                username: document.getElementById("register-username").value.trim().toLowerCase(),
-                mobile_number: document.getElementById("register-mobile").value.trim(),
-                state: document.getElementById("register-state").value.trim(),
-                district: document.getElementById("register-district").value.trim()
-              }
-            }
-          });
-          if (error) throw error;
-          form.reset();
-          if (data.session) {
-            await activateFarmerSession(data.session);
-          } else {
-            showAuthForm("login");
-            setAuthMessage(
-              "If registration succeeded, confirm your email, then sign in to verify your mobile by SMS. If you already have an account, log in."
-            );
-          }
-        } catch (error) {
-          setAuthMessage(error.message, "error");
-        } finally {
-          button.disabled = false;
-        }
-      });
-      document.getElementById("phone-verification-form").addEventListener("submit", async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const button = form.querySelector('button[type="submit"]');
-        button.disabled = true;
-        setAuthMessage("Verifying mobile number…");
-        try {
-          const { data, error } = await supabaseClient.auth.verifyOtp({
-            phone: pendingMobileNumber,
-            token: document.getElementById("phone-verification-code").value.trim(),
-            type: "phone_change"
-          });
-          if (error) throw error;
-          if (!data.session) throw new Error("Verification succeeded but no session was returned. Please sign in again.");
-          document.getElementById("phone-verification-code").value = "";
-          await activateFarmerSession(data.session);
-        } catch (error) {
-          setAuthMessage(error.message, "error");
-        } finally {
-          button.disabled = false;
-        }
-      });
-      document.getElementById("resend-phone-code").addEventListener("click", async (event) => {
-        const button = event.currentTarget;
-        button.disabled = true;
-        try {
-          const { error } = await supabaseClient.auth.resend({
-            type: "phone_change",
-            phone: pendingMobileNumber
-          });
-          if (error) throw error;
-          setAuthMessage("A new SMS verification code has been sent.");
-        } catch (error) {
-          setAuthMessage(error.message, "error");
-        } finally {
-          button.disabled = false;
-        }
-      });
-      document.getElementById("signout-button").addEventListener("click", async () => {
-        const { error } = await supabaseClient.auth.signOut();
-        showLoginScreen(error ? error.message : "You have signed out.");
-      });
-    }
-
-    async function initializeAuth() {
-      const setupNote = document.getElementById("auth-setup-note");
-      document.getElementById("auth-forms").hidden = false;
-      bindAuthForms();
-      try {
-        const config = await request("/api/auth/config");
-        if (!config.configured) {
-          const missingSettings = Array.isArray(config.missing) && config.missing.length
-            ? config.missing.join(" and ")
-            : "SUPABASE_URL and SUPABASE_ANON_KEY";
-          setupNote.textContent =
-            `Registration and login are temporarily unavailable because this deployment is missing ${missingSettings}. Add the values from Supabase Project Settings > API, apply database/supabase_schema.sql, and enable email and SMS verification.`;
-          setupNote.hidden = false;
-          return;
-        }
-        if (!window.supabase?.createClient) {
-          throw new Error("Could not load Supabase Auth. Check your internet connection and reload.");
-        }
-        supabaseClient = window.supabase.createClient(config.url, config.anon_key, {
-          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-        });
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error) throw error;
-        setAuthActionsEnabled(true);
-        if (data.session) {
-          await activateFarmerSession(data.session);
-        } else {
-          showAuthForm("login");
-        }
-      } catch (error) {
-        setupNote.textContent = error.message;
-        setupNote.hidden = false;
-      }
     }
 
     function bindForm(formId, resultId, handler) {
@@ -1133,7 +749,7 @@
       }
       appInitialized = true;
     }
-    initializeAuth();
+    initializeApp();
   </script>
 </body>
 </html>
