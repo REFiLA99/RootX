@@ -134,6 +134,31 @@ The dataset contains 54,303 images across 38 PlantVillage categories and downloa
    ```
 5. Open the URL printed in the VS Code terminal (typically `http://localhost:8501`).
 
+### Farmer account authentication
+
+The FastAPI website requires a farmer account before showing the app. It uses
+Supabase Auth for email/password sign-in and email confirmation, then verifies
+the registered mobile number by SMS during account setup. Mobile verification
+is not repeated at every login. Sign-in uses email; the unique username is
+stored as a profile field. State and district are optional.
+
+1. Create a Supabase project and run [`database/supabase_schema.sql`](database/supabase_schema.sql)
+   in its SQL Editor. This creates a private farmer profile table, a unique
+   username/email constraint, row-level security, and a profile-creation trigger.
+2. In Supabase Auth settings, enable email confirmations and phone authentication,
+   set the minimum password length to 12, configure an SMS provider, and allow
+   the website URL as an email redirect URL.
+3. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in the local `.env` file and in
+   Vercel project environment variables. The anon/publishable key is public;
+   never use or expose a service-role key in the browser or commit it to Git.
+4. Registration collects full name, username, email, and an international-format
+   mobile number; state and district are optional. Supabase Auth handles passwords.
+   The website API rejects requests until both email and mobile are verified.
+
+The website shows a setup message until Supabase and the profile schema are
+configured. The local Streamlit application is separate and does not use this
+website login gate.
+
 ## Deploying the Vercel Web App
 
 The root `app.py` is a FastAPI application for Vercel. It reuses the crop, soil,
@@ -143,9 +168,10 @@ the original Streamlit interface remains available locally as `streamlit_app.py`
 1. Import the `REFiLA99/RootX` repository into Vercel and deploy from the
    repository root. The root `app.py` exports the FastAPI application as
    `app`; Python 3.12 is selected in `.python-version`.
-2. Redeploy after pushing changes. Set `OPENWEATHER_API_KEY` in Vercel project
-   environment variables only if you want OpenWeatherMap; Open-Meteo works
-   without a key.
+2. Set `SUPABASE_URL` and `SUPABASE_ANON_KEY` in Vercel project environment
+   variables and complete the Supabase setup above. Set `OPENWEATHER_API_KEY`
+   only if you want OpenWeatherMap; Open-Meteo works without a key.
+3. Redeploy after pushing changes.
 
 The Vercel app does not use the local SQLite farmer-history database because
 Vercel Function filesystems are temporary. The hosted leaf checker uses the
@@ -157,5 +183,5 @@ The Vercel web interface offers English and all 22 Scheduled Languages for its
 navigation, key controls, farmer profile, and language guidance. State changes
 show principal official and widely used languages as suggestions; they do not
 change the selected interface language. Crop and disease explanations and
-downloaded reports remain in English. A farmer name is stored only in the
-current browser and is not sent to the server.
+downloaded reports remain in English. Farmer profile details are stored in the
+configured Supabase project; passwords are managed by Supabase Auth.
