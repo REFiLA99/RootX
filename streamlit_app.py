@@ -373,10 +373,15 @@ def page_dashboard() -> None:
 
     with c3:
         dd = latest["disease_detections"]
-        st.markdown("#### 🍃 Latest Disease Scan")
+        st.markdown("#### 🍃 Latest Leaf Scan")
         if dd:
-            st.success(f"**{dd['predicted_condition']}** ({dd['confidence']:.1f}%)")
-            st.caption(f"{dd['analysis_mode']} • {dd['created_at']}")
+            st.info(
+                f"Nearest PlantVillage class (not a diagnosis): **{dd['predicted_condition']}**"
+            )
+            st.caption(
+                f"Uncalibrated model score: {dd['confidence']:.1f}% • "
+                f"{dd['analysis_mode']} • {dd['created_at']}"
+            )
         else:
             st.info("No leaf scan saved yet.")
             if st.button("Scan Crop Leaf", key="dash_dis_btn"):
@@ -691,11 +696,16 @@ def page_soil_analysis() -> None:
 def page_disease_detection() -> None:
     render_section_header(
         "AI Crop Disease Detection",
-        "Upload a crop leaf photograph to view it and, when trained weights are available, get a PlantVillage model match.",
+        "Upload a leaf photo for a PlantVillage class comparison. This model does not identify plant species or cover every plant disease or pest.",
     )
     status = check_disease_model_status()
     if status["ready_for_inference"]:
         st.success(f"PlantVillage ONNX model active (ONNX Runtime v{status['runtime_version']}).")
+        st.warning(
+            "The model always chooses among its trained PlantVillage classes. If the "
+            "uploaded plant is outside those classes, the match may be unrelated, even "
+            "with a high score. Treat results as references, not diagnoses."
+        )
     else:
         st.warning(
             "**Classifier unavailable:** No prediction or score will be shown until trained PlantVillage "
@@ -742,23 +752,32 @@ def page_disease_detection() -> None:
                         predicted_condition=res["predicted_condition"],
                         confidence=res["confidence_pct"],
                         analysis_mode=res["analysis_mode"],
-                        guidance="; ".join(res["guidance"]["treatment"]),
+                        guidance="; ".join(
+                            res["guidance"]["precautions"] + res["guidance"]["next_steps"]
+                        ),
                     )
                     st.session_state["last_saved_leaf"] = f"{image_label}:{res['predicted_condition']}"
 
-                st.markdown(f"### PlantVillage model match: `{res['predicted_condition']}`")
+                if res["predicted_disease"] is None:
+                    st.markdown(
+                        f"### Model result: Healthy class — {res['predicted_plant_group']}"
+                    )
+                else:
+                    st.markdown(f"### Predicted disease: `{res['predicted_disease']}`")
+                    st.caption(f"Plant group in this model class: {res['predicted_plant_group']}")
                 m1, m2 = st.columns(2)
-                m1.metric("Model score (not certainty)", f"{res['confidence_pct']:.1f}%")
+                m1.metric("Model match score", f"{res['confidence_pct']:.1f}%")
                 m2.metric("Analysis engine", "MobileNetV2 · ONNX Runtime")
+                st.warning(res["scope_notice"])
                 st.caption(res["notice"])
 
                 g = res["guidance"]
-                st.markdown(f"**Typical symptoms:** {g['symptoms']}")
-                st.markdown("**Prevention steps:**")
-                for item in g["prevention"]:
+                st.markdown(f"**Typical symptoms for this class:** {g['symptoms']}")
+                st.markdown("**Precautions if this class is confirmed:**")
+                for item in g["precautions"]:
                     st.markdown(f"- {item}")
-                st.markdown("**Management guidance:**")
-                for item in g["treatment"]:
+                st.markdown("**Suggested next checks:**")
+                for item in g["next_steps"]:
                     st.markdown(f"- {item}")
     else:
         st.info("Upload a leaf photo or click one of the Quick Test Sample buttons to run analysis.")

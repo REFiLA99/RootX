@@ -76,9 +76,41 @@ class DiseaseDetectionTests(unittest.TestCase):
         result = analyze_leaf_image(Image.new("RGB", (16, 16), "green"))
         self.assertTrue(result["classification_available"])
         self.assertEqual(result["predicted_condition"], "Tomato — healthy")
+        self.assertIsNone(result["predicted_disease"])
+        self.assertEqual(result["predicted_plant_group"], "Tomato")
         self.assertEqual(result["analysis_mode"], "ONNX Runtime MobileNetV2 (vtest)")
+        self.assertFalse(result["is_diagnosis"])
+        self.assertEqual(result["supported_plants"], ["Tomato"])
+        self.assertIn("does not identify the plant species", result["scope_notice"])
+        self.assertIn("may receive an unrelated match", result["scope_notice"])
         self.assertIn("visual_metrics", result["visual_evidence"])
         self.assertIn("precautions", result["guidance"])
+
+    @patch(
+        "modules.disease_detection.check_disease_model_status",
+        return_value={
+            "ready_for_inference": True,
+            "runtime_version": "test",
+            "session": type(
+                "FakeSession",
+                (),
+                {
+                    "run": lambda self, _outputs, _inputs: [
+                        np.array([[0.9, 0.1]], dtype=np.float32)
+                    ]
+                },
+            )(),
+            "input_name": "images",
+            "class_names": ["Pepper,_bell___Bacterial_spot", "Pepper,_bell___healthy"],
+            "img_size": (224, 224),
+        },
+    )
+    def test_available_model_names_predicted_disease_separately_from_host(self, _status):
+        result = analyze_leaf_image(Image.new("RGB", (16, 16), "green"))
+
+        self.assertEqual(result["predicted_disease"], "Bacterial spot")
+        self.assertEqual(result["predicted_plant_group"], "Pepper, bell")
+        self.assertIn("Predicted disease class: bacterial spot", result["guidance"]["cause"])
 
 
 if __name__ == "__main__":

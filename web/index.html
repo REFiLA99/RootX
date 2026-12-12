@@ -241,7 +241,7 @@
 
       <section id="view-disease" class="view">
         <div class="panel">
-          <div class="panel-head"><h2 data-i18n="navDisease">Leaf image check</h2><p>Upload a clear leaf photo, then click <strong>Analyze image</strong>. Your PlantVillage model match will appear below.</p></div>
+          <div class="panel-head"><h2 data-i18n="navDisease">Leaf image check</h2><p>Upload a clear leaf photo, then click <strong>Analyze image</strong>. The PlantVillage model compares it only with its trained classes; it does not identify plant species or cover every plant disease or pest.</p></div>
           <form id="disease-form"><div class="upload"><label><span data-i18n="chooseImage">Choose a leaf image</span><input name="image" type="file" accept="image/*" required></label><small>JPG, PNG or WebP · up to 5 MB</small></div><div class="actions"><button class="btn" type="submit" data-i18n="analyzeImage">Analyze image</button></div></form>
           <div class="result" id="disease-result" aria-live="polite"></div>
           <p class="disclaimer">Results appear after you analyze an image. Matches are limited to PlantVillage categories; scores are uncalibrated and are not confirmed diagnoses.</p>
@@ -663,15 +663,18 @@
         const candidates = data.top_candidates.slice(1).map((candidate) =>
           `<div class="metric-row"><span>${esc(candidate.label)}</span><strong>${format(candidate.confidence_pct)}%</strong></div>`
         ).join("");
+        const predictedLabel = data.predicted_disease
+          ? esc(data.predicted_disease)
+          : `Healthy class — ${esc(data.predicted_plant_group)}`;
         return photo + card(
-          "PlantVillage model match",
-          `<p><strong>${esc(data.predicted_condition)}</strong></p><p>Uncalibrated model score: ${format(data.confidence_pct)}% · ${esc(data.analysis_mode)}</p><p>${esc(data.notice)}</p>`
+          data.predicted_disease ? "Predicted disease (top model match)" : "Model result",
+          `<p><strong>${predictedLabel}</strong></p><p>Plant group: ${esc(data.predicted_plant_group)}</p><p>Model match score: ${format(data.confidence_pct)}% · ${esc(data.analysis_mode)}</p><p>${esc(data.scope_notice)}</p><p>${esc(data.notice)}</p>`
         ) +
           diseaseEvidenceCard(data.visual_evidence) +
-          card("Other model matches (uncalibrated scores)", candidates) +
-          card("Likely cause and why it may occur", `<p>${esc(data.guidance.cause)}</p><p>${esc(data.guidance.why_it_occurs)}</p>`) +
+          card("Other PlantVillage classes (uncalibrated scores)", candidates) +
+          card("Reference information if this class is relevant", `<p>${esc(data.guidance.cause)}</p><p>${esc(data.guidance.why_it_occurs)}</p>`) +
           card("Typical signs for this category", `<p>${esc(data.guidance.symptoms)}</p>`) +
-          card("Precautions", bulletList(data.guidance.precautions)) +
+          card("Precautions if confirmed", bulletList(data.guidance.precautions)) +
           card("What to do next", bulletList(data.guidance.next_steps));
       } catch (error) {
         return `${photo}<div class="alert error">Disease analysis unavailable: ${esc(error.message)}</div>`;

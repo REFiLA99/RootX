@@ -42,8 +42,8 @@ def _match_guidance(label: str) -> dict[str, Any]:
         }
     if "bacterial spot" in low:
         return {
-            "cause": "Bacterial spot is commonly associated with Xanthomonas bacteria; the exact species varies by crop and cannot be identified from this image.",
-            "why_it_occurs": "Warm conditions, prolonged leaf wetness, splash from rain or overhead irrigation, and infected seed or transplants can help bacterial spot spread. The image cannot show which factor occurred in this field.",
+            "cause": "Predicted disease class: bacterial spot. It is associated with Xanthomonas bacteria; the species can vary by host plant.",
+            "why_it_occurs": "Warm conditions, prolonged leaf wetness, splashing rain or overhead irrigation, and infected seed or transplants can help bacterial spot spread.",
             "symptoms": "This category is associated with small dark or water-soaked spots, sometimes angular or surrounded by yellowing. Similar marks can have other causes.",
             "precautions": [
                 "Use certified disease-free seed and healthy transplants.",
@@ -267,6 +267,44 @@ def _match_guidance(label: str) -> dict[str, Any]:
     }
 
 
+def _supported_plant_groups(class_names: list[str]) -> list[str]:
+    return list(
+        dict.fromkeys(
+            _display_plant_group(class_name)
+            for class_name in class_names
+        )
+    )
+
+
+def _display_plant_group(class_name: str) -> str:
+    return class_name.split("___", 1)[0].replace("_", " ").strip()
+
+
+def _prediction_details(class_name: str) -> dict[str, str | None]:
+    plant_name, separator, condition = class_name.partition("___")
+    if not separator:
+        condition = plant_name
+    condition_name = condition.replace("_", " ").strip()
+    is_healthy = "healthy" in condition_name.lower()
+    return {
+        "plant_group": _display_plant_group(class_name),
+        "disease": None if is_healthy else condition_name,
+    }
+
+
+def _classification_scope_notice(class_names: list[str]) -> str:
+    supported_plants = _supported_plant_groups(class_names)
+    plant_list = ", ".join(supported_plants)
+    return (
+        f"This model compares images against {len(class_names)} PlantVillage classes "
+        f"across {len(supported_plants)} plant groups: {plant_list}. It does not identify "
+        "the plant species or cover every plant disease or pest. It always selects from "
+        "these classes, so an unsupported plant may receive an unrelated match even when "
+        "the score is high. This is not a diagnosis; confirm the plant and symptoms with "
+        "a qualified local expert before treatment."
+    )
+
+
 _MODEL_STATUS_CACHE: dict[str, Any] | None = None
 
 
@@ -462,21 +500,28 @@ def _run_onnx_inference(rgb_img: Image.Image, status: dict[str, Any]) -> dict[st
     ]
 
     primary = top_candidates[0]
-    guidance = _match_guidance(class_names[int(top_indices[0])])
+    primary_class = class_names[int(top_indices[0])]
+    prediction = _prediction_details(primary_class)
+    guidance = _match_guidance(primary_class)
     visual_evidence = _image_evidence(rgb_img)
     return {
         "classification_available": True,
         "is_demo_mode": False,
+        "is_diagnosis": False,
         "analysis_mode": f"ONNX Runtime MobileNetV2 (v{status['runtime_version']})",
         "predicted_condition": primary["label"],
+        "predicted_disease": prediction["disease"],
+        "predicted_plant_group": prediction["plant_group"],
         "confidence_pct": primary["confidence_pct"],
         "top_candidates": top_candidates,
+        "supported_plants": _supported_plant_groups(class_names),
+        "scope_notice": _classification_scope_notice(class_names),
         "appearance_description": visual_evidence["appearance_description"],
         "visual_metrics": visual_evidence["visual_metrics"],
         "visual_evidence": visual_evidence,
         "guidance": guidance,
         "notice": (
-            "PlantVillage model match only; its score is uncalibrated and does not confirm "
-            "the pathogen."
+            "The score is an uncalibrated model output, not the probability that a disease "
+            "is present. A class match does not confirm a pathogen."
         ),
     }
