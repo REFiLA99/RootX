@@ -37,6 +37,9 @@
     .auth-tabs button.active { background: #fff; color: var(--green-dark); box-shadow: 0 1px 5px #19332914; }
     .auth-form { display: grid; gap: 14px; }
     .auth-form .btn { width: 100%; margin-top: 3px; }
+    .auth-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .auth-switch { margin: 14px 0 0; text-align: center; font-size: 13px; }
+    .auth-switch button { border: 0; padding: 0; background: none; color: var(--green); font-weight: 700; text-decoration: underline; cursor: pointer; }
     .auth-form .consent { display: flex; align-items: flex-start; gap: 9px; font-weight: 450; line-height: 1.5; }
     .auth-form .consent input { width: 16px; height: 16px; min-width: 16px; margin: 2px 0 0; }
     .auth-setup-note { font-size: 12px; }
@@ -92,7 +95,7 @@
     .btn { border: 1px solid transparent; background: var(--green); color: #fff; border-radius: 9px; padding: 11px 16px; font-weight: 700; cursor: pointer; }
     .btn:hover { background: #185e3b; }
     .btn.secondary { background: #fff; color: var(--green); border-color: var(--line); }
-    .btn:disabled { opacity: .6; cursor: wait; }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
     .result { margin-top: 16px; }
     .result:empty { display: none; }
     .alert { padding: 12px 14px; border-radius: 10px; margin-top: 12px; font-size: 13px; line-height: 1.5; }
@@ -139,10 +142,10 @@
       <p>Register a new account or sign in to continue to ROOTX.</p>
       <div id="auth-setup-note" class="alert error auth-setup-note" role="alert" hidden></div>
       <div id="auth-message" class="alert info" role="status" aria-live="polite" hidden></div>
-      <div id="auth-forms" hidden>
+      <div id="auth-forms">
         <div id="auth-tabs" class="auth-tabs" role="tablist" aria-label="Account options">
         <button id="login-tab" class="active" type="button" role="tab" aria-selected="true">Log in</button>
-        <button id="register-tab" type="button" role="tab" aria-selected="false">Register</button>
+        <button id="register-tab" type="button" role="tab" aria-selected="false">Create account</button>
         </div>
         <form id="login-form" class="auth-form">
         <label>Email
@@ -151,8 +154,12 @@
         <label>Password
           <input id="login-password" type="password" autocomplete="current-password" maxlength="128" required>
         </label>
-        <button class="btn" type="submit">Log in</button>
+        <div class="auth-actions">
+          <button class="btn" type="submit" disabled>Log in</button>
+          <button class="btn secondary" type="reset">Reset</button>
+        </div>
         </form>
+        <p id="login-switch" class="auth-switch">New to ROOTX? <button id="show-register" type="button">Create an account</button></p>
         <form id="register-form" class="auth-form" hidden>
         <label>Full name
           <input id="register-name" type="text" autocomplete="name" maxlength="120" required>
@@ -182,8 +189,12 @@
           <input id="register-consent" type="checkbox" required>
           <span>I agree to store my name, username, email, mobile number, and optional region in this ROOTX service’s Supabase account database. Supabase Auth manages my password.</span>
         </label>
-        <button class="btn" type="submit">Create account</button>
+        <div class="auth-actions">
+          <button class="btn" type="submit" disabled>Create account</button>
+          <button class="btn secondary" type="reset">Reset</button>
+        </div>
         </form>
+        <p id="register-switch" class="auth-switch" hidden>Already registered? <button id="show-login" type="button">Log in</button></p>
         <form id="phone-verification-form" class="auth-form" hidden>
         <p id="phone-verification-prompt">Enter the SMS verification code sent to your mobile number.</p>
         <label>SMS verification code
@@ -637,10 +648,19 @@
       element.textContent = message;
     }
 
+    function setAuthActionsEnabled(enabled) {
+      document.querySelectorAll("#login-form button[type='submit'], #register-form button[type='submit']")
+        .forEach((button) => {
+          button.disabled = !enabled;
+        });
+    }
+
     function showAuthForm(name) {
       document.getElementById("login-form").hidden = name !== "login";
       document.getElementById("register-form").hidden = name !== "register";
       document.getElementById("phone-verification-form").hidden = name !== "phone";
+      document.getElementById("login-switch").hidden = name !== "login";
+      document.getElementById("register-switch").hidden = name !== "register";
       const tabs = document.getElementById("auth-tabs");
       tabs.hidden = name === "phone";
       document.getElementById("login-tab").classList.toggle("active", name === "login");
@@ -734,6 +754,14 @@
       });
       document.getElementById("register-tab").addEventListener("click", () => {
         showAuthForm("register");
+        setAuthMessage("");
+      });
+      document.getElementById("show-register").addEventListener("click", () => {
+        showAuthForm("register");
+        setAuthMessage("");
+      });
+      document.getElementById("show-login").addEventListener("click", () => {
+        showAuthForm("login");
         setAuthMessage("");
       });
       document.getElementById("login-form").addEventListener("submit", async (event) => {
@@ -843,11 +871,13 @@
 
     async function initializeAuth() {
       const setupNote = document.getElementById("auth-setup-note");
+      document.getElementById("auth-forms").hidden = false;
+      bindAuthForms();
       try {
         const config = await request("/api/auth/config");
         if (!config.configured) {
           setupNote.textContent =
-            "Farmer login is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY, run database/supabase_schema.sql, and enable email and SMS verification in Supabase.";
+            "Registration and login are temporarily unavailable because this deployment is missing its Supabase configuration. The administrator must set SUPABASE_URL and SUPABASE_ANON_KEY, apply database/supabase_schema.sql, and enable email and SMS verification.";
           setupNote.hidden = false;
           return;
         }
@@ -857,10 +887,9 @@
         supabaseClient = window.supabase.createClient(config.url, config.anon_key, {
           auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
         });
-        bindAuthForms();
-        document.getElementById("auth-forms").hidden = false;
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
+        setAuthActionsEnabled(true);
         if (data.session) {
           await activateFarmerSession(data.session);
         } else {
