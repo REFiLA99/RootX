@@ -660,9 +660,6 @@
             `<p>${esc(data.notice)}</p>`
           ) + diseaseEvidenceCard(data.visual_evidence);
         }
-        const candidates = data.top_candidates.slice(1).map((candidate) =>
-          `<div class="metric-row"><span>${esc(candidate.label)}</span><strong>${format(candidate.confidence_pct)}%</strong></div>`
-        ).join("");
         const predictedLabel = data.predicted_disease
           ? esc(data.predicted_disease)
           : `Healthy class — ${esc(data.predicted_plant_group)}`;
@@ -671,7 +668,6 @@
           `<p><strong>${predictedLabel}</strong></p><p>Plant group: ${esc(data.predicted_plant_group)}</p><p>Model match score: ${format(data.confidence_pct)}% · ${esc(data.analysis_mode)}</p><p>${esc(data.scope_notice)}</p><p>${esc(data.notice)}</p>`
         ) +
           diseaseEvidenceCard(data.visual_evidence) +
-          card("Other PlantVillage classes (uncalibrated scores)", candidates) +
           card("Reference information if this class is relevant", `<p>${esc(data.guidance.cause)}</p><p>${esc(data.guidance.why_it_occurs)}</p>`) +
           card("Typical signs for this category", `<p>${esc(data.guidance.symptoms)}</p>`) +
           card("Precautions if confirmed", bulletList(data.guidance.precautions)) +
